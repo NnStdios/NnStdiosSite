@@ -4,7 +4,9 @@ import { CaretLeft, CaretRight, Play } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
+import { sourceKey, type ImageSource } from '@/lib/image'
 import { useLenisLock } from '@/lib/scroll'
+import { Picture } from '@/components/common/Picture'
 import { cn } from '@/lib/utils'
 
 /** Accepts a YouTube id or any common YouTube link. */
@@ -84,7 +86,7 @@ export function TrailerDialog({
 }
 
 export interface LightboxImage {
-  src: string
+  src: ImageSource
   alt: string
   caption?: string
 }
@@ -134,16 +136,15 @@ export function Lightbox({
         <div className="relative grid place-items-center">
           <AnimatePresence mode="wait" initial={false}>
             {image && (
-              <motion.img
-                key={image.src}
-                src={image.src}
-                alt={image.alt}
+              <motion.div
+                key={sourceKey(image.src)}
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.25 }}
-                className="max-h-[80dvh] w-auto rounded-2xl object-contain"
-              />
+              >
+                <Picture src={image.src} alt={image.alt} priority className="max-h-[80svh] w-auto rounded-2xl object-contain" />
+              </motion.div>
             )}
           </AnimatePresence>
           {count > 1 && (

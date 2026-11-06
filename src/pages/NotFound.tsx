@@ -9,7 +9,7 @@ export default function NotFound() {
   const { t } = useI18n()
   useDocumentTitle(t.meta.notFoundTitle)
   return (
-    <section className="mx-auto flex min-h-[80dvh] max-w-3xl flex-col items-center justify-center px-4 pt-24 text-center">
+    <section className="mx-auto flex min-h-[80svh] max-w-3xl flex-col items-center justify-center px-4 pt-24 text-center">
       <NnMark className="w-28 text-slate-mark" />
       <p className="mt-10 font-mono text-sm text-muted-foreground">404</p>
       <h1 className="mt-3 font-display text-4xl font-bold tracking-tight md:text-6xl">{t.notFound.title}</h1>

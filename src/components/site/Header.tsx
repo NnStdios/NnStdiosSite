@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { List } from '@phosphor-icons/react'
@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n'
 import { useLenisLock } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 import { LanguageSwitcher, ThemeToggle } from './Controls'
+import { Socials } from './Socials'
 
 export function useNavItems() {
   const { t } = useI18n()
@@ -32,11 +33,20 @@ export function Header() {
   const introDone = useIntroDone()
   useLenisLock(menuOpen)
 
-  // Booleans only change at thresholds, so this does not re-render on every frame.
+  // Hides after scrolling down a little and comes back after scrolling up a little.
+  // The small threshold ignores jitter, like the bounce at the end of a page on phones.
+  const turn = useRef(0)
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
     setScrolled(y > 24)
-    setHidden(y > prev && y > 240)
+    if (y <= 240) {
+      setHidden(false)
+      turn.current = y
+      return
+    }
+    const goingDown = y > prev
+    if (goingDown !== y > turn.current) turn.current = prev
+    if (Math.abs(y - turn.current) > 14) setHidden(goingDown)
   })
 
   return (
@@ -111,13 +121,22 @@ export function Header() {
                     <Link
                       to={item.to}
                       onClick={() => setMenuOpen(false)}
-                      className="block rounded-xl px-3 py-3 font-display text-3xl font-bold tracking-tight transition-colors hover:text-brand-ink"
+                      className="flex items-baseline gap-3 rounded-xl px-3 py-3 font-display text-3xl font-bold tracking-tight transition-colors hover:text-brand-ink active:text-brand-ink"
                     >
+                      <span className="font-mono text-xs font-normal text-muted-foreground">0{i + 1}</span>
                       {item.label}
                     </Link>
                   </motion.div>
                 ))}
               </nav>
+              <motion.div
+                className="mt-auto border-t px-4 pt-4 pb-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.35, duration: 0.5 }}
+              >
+                <Socials size="icon" className="-ml-2" />
+              </motion.div>
             </SheetContent>
           </Sheet>
         </div>

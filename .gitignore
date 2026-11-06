@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Deploy config lives on the server, not in the repo
+Dockerfile
+compose.yaml

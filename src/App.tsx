@@ -4,7 +4,7 @@ import { ReactLenis, useLenis } from 'lenis/react'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
-import { RouteCurtain, ScrollProgress } from '@/components/site/PageFx'
+import { RouteCurtain } from '@/components/site/PageFx'
 import { IntroProvider } from '@/components/motion/Intro'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/lib/theme'
@@ -45,9 +45,13 @@ function ScrollManager() {
   return null
 }
 
+// Phones and tablets keep their own native scrolling, which is smoother there
+// and plays well with the browser's toolbar showing and hiding.
+const finePointer = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
 function SmoothScroll({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
-  if (reduce) return <>{children}</>
+  if (reduce || !finePointer) return <>{children}</>
   return (
     <ReactLenis root options={{ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true, anchors: false }}>
       {children}
@@ -104,9 +108,8 @@ export default function App() {
             <SmoothScroll>
               <IntroProvider>
                 <ScrollManager />
-                <ScrollProgress />
                 <RouteCurtain />
-                <div className="grain flex min-h-[100dvh] flex-col">
+                <div className="grain flex min-h-[100svh] flex-col">
                   <Header />
                   <main id="main" className="flex-1">
                     <AppRoutes />

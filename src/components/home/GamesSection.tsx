@@ -11,7 +11,6 @@ import { GameCard } from '@/components/game/GameCard'
 import { Reveal } from '@/components/motion/Reveal'
 import { Tilt } from '@/components/motion/Tilt'
 import { ImageReveal } from '@/components/motion/ImageReveal'
-import { Magnetic } from '@/components/motion/Magnetic'
 import { SplitHeading } from '@/components/motion/SplitHeading'
 import { useI18n } from '@/i18n'
 
@@ -53,14 +52,12 @@ function FeaturedGame({ game }: { game: GameEntry }) {
         <p className="mt-4 text-pretty text-lg text-foreground/85 md:text-xl">{tx(game.tagline)}</p>
         <p className="mt-4 max-w-[60ch] text-pretty text-muted-foreground">{tx(game.description)}</p>
         {meta.length > 0 && <p className="mt-6 font-mono text-xs text-muted-foreground uppercase">{meta.join(' / ')}</p>}
-        <Magnetic className="mt-8">
-          <Button asChild size="lg" className="group">
-            <Link to={`/games/${game.slug}`}>
-              {t.games.open}
-              <ArrowRight weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </Button>
-        </Magnetic>
+        <Button asChild size="lg" className="group mt-8">
+          <Link to={`/games/${game.slug}`}>
+            {t.games.open}
+            <ArrowRight weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        </Button>
       </Reveal>
     </div>
   )

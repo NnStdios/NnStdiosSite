@@ -1,7 +1,6 @@
 import { site } from '@/content'
 import { DrawnMark } from '@/components/brand/DrawnMark'
 import { LinkButton } from '@/components/common/LinkButton'
-import { Magnetic } from '@/components/motion/Magnetic'
 import { Reveal } from '@/components/motion/Reveal'
 import { SplitHeading } from '@/components/motion/SplitHeading'
 import { useI18n } from '@/i18n'
@@ -35,9 +34,7 @@ export function ContactSection() {
         <div className={`flex flex-wrap justify-center gap-3 ${primary ? 'mt-10' : 'mt-4'}`}>
           {links.map((link, i) => (
             <Reveal key={link.url} delay={0.35 + i * 0.08} y={16}>
-              <Magnetic>
-                <LinkButton link={link} variant={i === 0 && primary ? 'default' : 'outline'} />
-              </Magnetic>
+              <LinkButton link={link} variant={i === 0 && primary ? 'default' : 'outline'} />
             </Reveal>
           ))}
         </div>

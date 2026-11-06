@@ -1,6 +1,6 @@
 # NnStdios sajt
 
-Sajt za [nnstdios.com](https://nnstdios.com). React + Vite + Tailwind v4 + shadcn/ui, sa Motion animacijama, Lenis smooth scroll-om i 3D hero scenom u React Three Fiber-u. Sajt je na srpskom, engleskom i ruskom.
+Sajt za [nnstdios.com](https://nnstdios.com). React + Vite + Tailwind v4 + shadcn/ui, sa Motion animacijama, Lenis smooth scroll-om (samo na računaru, telefoni skroluju sami) i 3D hero scenom u React Three Fiber-u. Sajt je na srpskom, engleskom i ruskom.
 
 ## Pokretanje
 
@@ -11,15 +11,15 @@ npm run build      # proverava tipove i pravi dist/
 npm run preview    # pregled build-a
 ```
 
-## Deploy (podman)
+## Deploy
+
+`Dockerfile` i `compose.yaml` nisu u repou (u `.gitignore` su), oni žive na serveru:
 
 ```bash
 podman compose down && podman compose up -d --build
 ```
 
-Kontejner bilda sajt i poslužuje ga malim Node serverom (`server.js`, bez zavisnosti) na portu `3004` na hostu. Reverse proxy za nnstdios.com treba da pokazuje na `localhost:3004` (port se menja u `compose.yaml`). Healthcheck je na `/healthz`.
-
-Može i bez kontejnera: sadržaj `dist/` radi na bilo kom statičkom hostingu, jer build pravi i `dist/games/<igra>/index.html` i `dist/404.html`.
+`server.js` je mali Node server bez zavisnosti koji poslužuje `dist/` (`PORT`, podrazumevano 3000, healthcheck na `/healthz`). Može i bez njega: `dist/` radi na bilo kom statičkom hostingu, jer build pravi i `dist/games/<igra>/index.html` i `dist/404.html`. Ako server nije `server.js`, neka šalje `image/jxl` za `.jxl` i `application/wasm` za `.wasm`.
 
 ## Gde se šta menja
 
@@ -49,6 +49,17 @@ Ako neki jezik fali, koristi se engleski, pa srpski, pa ruski.
 3. Slike stavi u `public/games/portal-shift/` i koristi ih kao `'/games/portal-shift/cover.webp'`.
 4. Igra bez slike dobija generisan cover od naslova i boje (`accent`).
 
+### Slike i JPEG XL
+
+Svako polje za sliku (`cover`, `logo`, `avatar`, slike u galeriji) prima jednu putanju ili listu od najbolje ka najkompatibilnijoj:
+
+```ts
+cover: '/games/katana/cover.jxl'
+cover: ['/games/katana/cover.jxl', '/games/katana/cover.webp']
+```
+
+`.jxl` radi u svakom browseru. Ako browser ne zna JPEG XL, uzima sledeći fajl iz liste, a ako ga nema, slika se dekodira u pozadini (jxl-oxide, učitava se samo tada). JXL se pravi sa `cjxl slika.png slika.jxl -d 1`.
+
 Svaka igra može da ima svoju boju (`accent: '#38c6b4'`) i cela njena stranica se tako oboji. `hidden: true` sakriva igru bez brisanja fajla, a `featured: true` je stavlja kao veliku karticu na početnoj.
 
 ### Član tima
@@ -63,7 +74,7 @@ src/
   i18n/           jezici i prevodi interfejsa
   components/
     ui/           shadcn komponente
-    three/        3D hero scena (NN logo + voxel polje)
+    three/        3D hero scena (NN logo iz public/models/nn.glb + voxel polje)
     home/         sekcije početne strane
     game/         stranica igre, blokovi, galerija, video
   pages/          Home, GamePage, NotFound

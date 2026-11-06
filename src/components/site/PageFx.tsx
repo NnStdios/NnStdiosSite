@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router'
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { NnMark } from '@/components/brand/Logo'
-
-/** Thin accent line at the top that fills as you scroll. */
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30, mass: 0.3 })
-  return <motion.div aria-hidden style={{ scaleX }} className="fixed inset-x-0 top-0 z-[45] h-0.5 origin-left bg-brand" />
-}
 
 /** A panel that sweeps up whenever you move to a different page. */
 export function RouteCurtain() {

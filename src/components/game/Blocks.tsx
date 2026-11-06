@@ -11,6 +11,8 @@ import { ImageReveal } from '@/components/motion/ImageReveal'
 import { SplitHeading } from '@/components/motion/SplitHeading'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { sourceKey } from '@/lib/image'
+import { Picture } from '@/components/common/Picture'
 import { Lightbox, YouTube, type LightboxImage } from './media'
 
 const featureItem: Variants = {
@@ -71,7 +73,7 @@ function Gallery({ images, columns = 3 }: { images: LightboxImage[]; columns?: 2
       <div className={cn('grid grid-cols-2 gap-3', columns === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
         {images.map((img, i) => (
           <button
-            key={img.src + i}
+            key={sourceKey(img.src) + i}
             type="button"
             onClick={() => setIndex(i)}
             aria-label={`${t.game.openImage}: ${img.alt}`}
@@ -83,11 +85,9 @@ function Gallery({ images, columns = 3 }: { images: LightboxImage[]; columns?: 2
             )}
           >
             <ImageReveal delay={(i % (columns ?? 3)) * 0.12}>
-              <img
+              <Picture
                 src={img.src}
                 alt={img.alt}
-                loading="lazy"
-                decoding="async"
                 className="aspect-[4/3] size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
               />
             </ImageReveal>
@@ -111,11 +111,9 @@ function SingleImage({ image, wide }: { image: LightboxImage; wide?: boolean }) 
         className="group block w-full overflow-hidden rounded-2xl border bg-card"
       >
         <ImageReveal>
-          <img
+          <Picture
             src={image.src}
             alt={image.alt}
-            loading="lazy"
-            decoding="async"
             className={cn('w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]', wide && 'aspect-[2/1]')}
           />
         </ImageReveal>

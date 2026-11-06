@@ -1,5 +1,6 @@
 import type { Member } from '@/content/types'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { useImageUrl } from '@/lib/image'
 import { cn } from '@/lib/utils'
 
 export const initials = (name: string) =>
@@ -12,9 +13,10 @@ export const initials = (name: string) =>
 
 /** Member photo with an initials fallback for missing or broken images. */
 export function MemberAvatar({ member, className }: { member: Pick<Member, 'name' | 'avatar'>; className?: string }) {
+  const { url } = useImageUrl(member.avatar)
   return (
     <Avatar className={cn('size-12', className)}>
-      {member.avatar && <AvatarImage src={member.avatar} alt="" className="object-cover" />}
+      {url && <AvatarImage src={url} alt="" className="object-cover" />}
       <AvatarFallback
         className="@container font-display font-semibold"
         style={{

@@ -5,15 +5,15 @@ import { ArrowUp } from '@phosphor-icons/react'
 import { site } from '@/content'
 import { Wordmark } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
-import { linkHref, linkIcon, linkLabel } from '@/components/common/icons'
 import { useI18n } from '@/i18n'
 import { scrollToTop } from '@/lib/scroll'
 import { EASE_OUT } from '@/components/motion/Reveal'
 import { LanguageSwitcher, ThemeToggle } from './Controls'
 import { useNavItems } from './Header'
+import { Socials } from './Socials'
 
 export function Footer() {
-  const { t, tx } = useI18n()
+  const { t } = useI18n()
   const lenis = useLenis()
   const reduce = useReducedMotion()
   const items = useNavItems()
@@ -27,28 +27,14 @@ export function Footer() {
             <Wordmark />
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">{site.fullName}</p>
-          <ul className="mt-6 flex gap-1">
-            {site.socials.map((link) => {
-              const Icon = linkIcon(link.kind)
-              const label = linkLabel(link, t, tx)
-              return (
-                <li key={link.url}>
-                  <Button asChild variant="ghost" size="icon-sm">
-                    <a href={linkHref(link)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-                      <Icon weight="bold" />
-                    </a>
-                  </Button>
-                </li>
-              )
-            })}
-          </ul>
+          <Socials className="mt-6 -ml-2" size="icon" />
         </div>
 
         <nav aria-label="Footer" className="md:col-span-3">
-          <ul className="grid gap-2 text-sm">
+          <ul className="grid gap-0.5 text-sm md:gap-2">
             {items.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className="text-muted-foreground transition-colors hover:text-foreground">
+                <Link to={item.to} className="inline-block py-1.5 text-muted-foreground transition-colors hover:text-foreground md:py-0">
                   {item.label}
                 </Link>
               </li>

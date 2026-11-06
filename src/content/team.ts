@@ -12,8 +12,8 @@ import { defineTeam } from './types'
  */
 export const team = defineTeam([
   {
-    id: 'enenra',
-    name: 'Enenra',
+    id: 'nnra6864',
+    name: 'nnra6864',
     role: {
       en: 'Founder & lead developer',
       sr: 'Osnivač i glavni developer',

@@ -14,7 +14,8 @@ export default defineGame({
     ru: 'Katana начиналась как наш проект для геймджема и выросла в нечто большее. Пушки вокруг Колизея подбрасывают фрукты в воздух, и ваша задача разрезать их все до того, как они упадут. А вместе с фруктами летят бомбы.',
   },
   status: 'in-development',
-  cover: '/games/katana/cover.webp',
+  // JPEG XL first, WebP for browsers that cannot show it.
+  cover: ['/games/katana/cover.jxl', '/games/katana/cover.webp'],
   accent: '#f5b301',
   featured: true,
   order: 1,
@@ -26,7 +27,7 @@ export default defineGame({
     { en: 'Action', sr: 'Akcija', ru: 'Экшен' },
     { en: 'Arcade', sr: 'Arkadna', ru: 'Аркада' },
   ],
-  team: ['enenra', 'darko', 'trowe'],
+  team: ['nnra6864', 'darko', 'trowe'],
 
   links: [
     { kind: 'git', url: 'https://git.nnstdios.com/NnStdios/Katana', label: { en: 'Source code', sr: 'Izvorni kod', ru: 'Исходный код' } },

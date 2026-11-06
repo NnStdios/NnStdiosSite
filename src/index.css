@@ -165,11 +165,16 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Film grain. Fixed and non-interactive so it never repaints on scroll. */
+/* Film grain. Fixed and non-interactive so it never repaints on scroll.
+   Sized to the largest viewport so it does not resize when a phone's toolbar hides. */
 .grain::after {
   content: '';
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  transform: translateZ(0);
   z-index: 60;
   pointer-events: none;
   opacity: 0.05;

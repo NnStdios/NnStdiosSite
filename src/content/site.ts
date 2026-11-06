@@ -51,7 +51,9 @@ export const site = defineSite({
     { kind: 'gitlab', url: 'https://gitlab.com/nnstdios' },
   ],
 
-  supporters: ['Troshe', 'Nemera', 'Darko Jeremić'],
+  // Names shown in the supporters strip. The section hides itself while this is empty.
+  // Example: supporters: ['Ana', 'Marko'],
+  supporters: [],
 
   earlierWork: [
     {

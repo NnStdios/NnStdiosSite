@@ -21,6 +21,6 @@ export default defineGame({
   },
   status: 'prototype',
   engine: 'Unity',
-  team: ['enenra'],
+  team: ['nnra6864'],
   content: [],
 })

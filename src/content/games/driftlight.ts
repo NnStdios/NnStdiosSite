@@ -34,6 +34,8 @@ export default defineGame({
   // No `cover` here on purpose: the site draws a styled cover from the title
   // and accent color. Add one like this when you have art:
   // cover: '/games/driftlight/cover.webp',
+  // JPEG XL works too, on its own or with a fallback for older browsers:
+  // cover: ['/games/driftlight/cover.jxl', '/games/driftlight/cover.webp'],
 
   // Optional logo image shown over the cover on the game page.
   // logo: '/games/driftlight/logo.png',
@@ -54,7 +56,7 @@ export default defineGame({
   ],
 
   // Member ids from team.ts.
-  team: ['enenra', 'darko', 'trowe'],
+  team: ['nnra6864', 'darko', 'trowe'],
 
   // The first link is the main button. Supported kinds: steam, itch, github,
   // gitlab, git, website, youtube, discord, twitter, telegram, instagram,
@@ -192,7 +194,7 @@ export default defineGame({
         sr: 'Hteli smo igru koju možeš da igraš uz šolju čaja u kišno veče.',
         ru: 'Мы хотели игру, в которую можно играть с чашкой чая дождливым вечером.',
       },
-      author: 'Enenra',
+      author: 'nnra6864',
       role: { en: 'Lead developer', sr: 'Glavni developer', ru: 'Ведущий разработчик' },
     },
 

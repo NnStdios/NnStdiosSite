@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { sourceKey, type ImageSource } from '@/lib/image'
 import { NnMark } from '@/components/brand/Logo'
+import { Picture } from './Picture'
 
 interface CoverProps {
-  src?: string
+  src?: ImageSource
   title: string
   accent?: string
   className?: string
@@ -15,20 +17,12 @@ interface CoverProps {
  * poster from the game title and accent color, so a new game never looks broken.
  */
 export function Cover({ src, title, accent, className, priority }: CoverProps) {
-  const [failed, setFailed] = useState(false)
+  const key = sourceKey(src)
+  // Remembers which source failed, so a different cover gets a fresh try.
+  const [failedKey, setFailedKey] = useState<string>()
 
-  if (src && !failed) {
-    return (
-      <img
-        src={src}
-        alt=""
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
-        decoding="async"
-        onError={() => setFailed(true)}
-        className={cn('size-full object-cover', className)}
-      />
-    )
+  if (key && failedKey !== key) {
+    return <Picture src={src} priority={priority} onFailed={() => setFailedKey(key)} className={cn('size-full object-cover', className)} />
   }
 
   const tint = accent ?? 'var(--brand)'

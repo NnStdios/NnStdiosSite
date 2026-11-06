@@ -1,16 +1,19 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { Component, Suspense, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MotionValue } from 'motion/react'
 import { NN_HEIGHT, NN_POINTS, NN_WIDTH } from '@/components/brand/nn-mark'
 
 export interface PointerState {
-  /** Normalized -1..1, left to right */
+  /** -1..1 across the hero, left to right */
   x: number
-  /** Normalized -1..1, bottom to top */
+  /** -1..1 across the hero, bottom to top */
   y: number
-  /** True once a mouse has moved. Touch devices use an automatic path instead. */
+  /** True while a mouse is over the page. Touch devices use an idle path instead. */
   active: boolean
+  /** Clicks and taps waiting to be handled, in the same -1..1 space. */
+  taps: { x: number; y: number }[]
 }
 
 export interface HeroSceneProps {
@@ -24,11 +27,115 @@ export interface HeroSceneProps {
   onReady?: () => void
 }
 
+/** Shared between the logo, its orbit and the field. */
+interface Pulse {
+  /** Jumps to 1 when the logo is clicked, then fades. Speeds up the orbit. */
+  energy: number
+  /** Counts clicks on the logo. Each one adds a full turn. */
+  spins: number
+  /** Clicks that missed the logo and become ripples. */
+  fieldTaps: { x: number; y: number }[]
+}
+
 const { damp, clamp, smoothstep } = THREE.MathUtils
+
+/** Exported from Blender (NnStudios.blend), bevel applied. */
+const MODEL_URL = `${import.meta.env.BASE_URL}models/nn.glb`
+useLoader.preload(GLTFLoader, MODEL_URL)
 
 const palette = {
   dark: { base: '#161b23', top: '#3a4352', logo: '#465062' },
   light: { base: '#cfd5dd', top: '#f1f3f6', logo: '#4b5566' },
+}
+
+// Voxel field
+const FIELD_Y = -1.75
+const CELL = 0.42
+const FIELD_Z = 3.4
+const BUMP = 1.2
+/** The cursor bump stays between these depths, where the fog is still light. */
+const NEAR_Z = 3.2
+const FAR_Z = -5.5
+
+const RIPPLE_LIFE = 3.6
+const RIPPLE_SPEED = 3.4
+const ORBITERS = 14
+
+/** Rows close to the camera flatten out so the waves never block the view. */
+const front = (z: number) => 1 - smoothstep(z, -0.4, 2.2)
+/** The cursor bump and ripples can come much closer, almost to the edge. */
+const near = (z: number) => 1 - smoothstep(z, 2.9, 4.0)
+
+/** The rolling waves, without the cursor bump or ripples. */
+function terrain(x: number, z: number, t: number) {
+  const wave = Math.sin(x * 0.42 + t * 0.55) * Math.cos(z * 0.33 - t * 0.42) * 0.5 + 0.5
+  const swell = Math.sin((x + z) * 0.19 + t * 0.3) * 0.5 + 0.5
+  return 0.12 + wave * swell * 1.3
+}
+
+interface Ripple {
+  x: number
+  z: number
+  born: number
+  amp: number
+}
+
+/** A ring that spreads out from where it started: a crest with a small trough behind it. */
+function rippleAt(r: Ripple, x: number, z: number, t: number) {
+  const age = t - r.born
+  const dx = x - r.x
+  const dz = z - r.z
+  const k = Math.sqrt(dx * dx + dz * dz) - age * RIPPLE_SPEED
+  if (k > 1.6 || k < -2.8) return 0
+  const fade = (1 - age / RIPPLE_LIFE) ** 2
+  return (Math.exp(-(k * k) / 0.35) - 0.4 * Math.exp(-((k + 1) ** 2) / 0.5)) * r.amp * fade
+}
+
+/**
+ * Follows a camera ray to the first cube top it would touch (`lift` above the
+ * waves), so the bump rises right under the cursor. A ray that passes over the
+ * field, toward the horizon, stops at the far limit instead, so the bump keeps
+ * following the cursor along the back of the field rather than vanishing.
+ */
+function landOnField(ray: THREE.Ray, t: number, intro: number, lift: number, out: THREE.Vector3) {
+  const o = ray.origin
+  const d = ray.direction
+  if (d.z > -1e-3) return out.set(o.x, FIELD_Y, FAR_Z)
+
+  const surface = (s: number) => {
+    const z = o.z + d.z * s
+    return FIELD_Y + (terrain(o.x + d.x * s, z, t) * front(z) + lift * near(z)) * intro + 0.02
+  }
+  const end = (FAR_Z - o.z) / d.z
+  const steps = 48
+  let prev = 0
+  for (let i = 1; i <= steps; i++) {
+    const s = (end * i) / steps
+    if (o.y + d.y * s <= surface(s)) {
+      let lo = prev
+      let hi = s
+      for (let j = 0; j < 6; j++) {
+        const mid = (lo + hi) / 2
+        if (o.y + d.y * mid <= surface(mid)) hi = mid
+        else lo = mid
+      }
+      out.copy(d).multiplyScalar(hi).add(o)
+      out.z = Math.min(out.z, NEAR_Z)
+      return out
+    }
+    prev = s
+  }
+  return out.copy(d).multiplyScalar(end).add(o)
+}
+
+/** Small seeded random, so the orbit looks the same on every visit. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
 }
 
 export default function HeroScene(props: HeroSceneProps) {
@@ -40,6 +147,8 @@ export default function HeroScene(props: HeroSceneProps) {
       camera={{ position: [0, 1.4, 9], fov: 35, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       frameloop={reduced ? 'demand' : paused ? 'never' : 'always'}
+      // Pointer handling lives in the hero, so skip re-measuring on every scroll.
+      resize={{ scroll: false, debounce: { scroll: 0, resize: 120 } }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0)
         onReady?.()
@@ -56,6 +165,9 @@ function Scene({ accent, background, dark, progress, pointer, reduced }: HeroSce
   const colors = dark ? palette.dark : palette.light
   const mobile = size.width < 768
   const portrait = size.width / size.height < 1
+  const logoMesh = useRef<THREE.Mesh>(null)
+  const pulse = useRef<Pulse>({ energy: 0, spins: 0, fieldTaps: [] })
+  const tmp = useMemo(() => ({ caster: new THREE.Raycaster(), ndc: new THREE.Vector2(), box: new THREE.Box3() }), [])
 
   // Logo sits on the right on wide screens and above the text on tall ones.
   const layout = portrait
@@ -66,11 +178,28 @@ function Scene({ accent, background, dark, progress, pointer, reduced }: HeroSce
     scene.fog = new THREE.Fog(background, mobile ? 7 : 8, mobile ? 18 : 21)
   }, [scene, background, mobile])
 
-  // Camera dips and tilts as the hero scrolls away.
-  useFrame(() => {
+  useFrame((_, delta) => {
+    // Camera dips and tilts as the hero scrolls away.
     const p = progress.get()
     camera.position.y = 1.8 - p * 1.1
     camera.lookAt(0, -0.3 - p * 0.6, 0)
+
+    // Clicks on the logo spin it, anywhere else they ripple the field.
+    const pl = pulse.current
+    pl.energy = damp(pl.energy, 0, 1.3, delta)
+    const taps = pointer.current.taps
+    while (taps.length) {
+      const tap = taps.shift()!
+      if (reduced) continue
+      tmp.caster.setFromCamera(tmp.ndc.set(tap.x, tap.y), camera)
+      const logo = logoMesh.current
+      if (logo && tmp.caster.ray.intersectsBox(tmp.box.setFromObject(logo))) {
+        pl.spins++
+        pl.energy = 1
+      } else {
+        pl.fieldTaps.push(tap)
+      }
+    }
   })
 
   return (
@@ -79,8 +208,26 @@ function Scene({ accent, background, dark, progress, pointer, reduced }: HeroSce
       <directionalLight position={[-4, 8, 5]} intensity={dark ? 2 : 1.6} color="#e6ebf3" />
       <directionalLight position={[5, 2, -4]} intensity={dark ? 1.8 : 1.1} color={accent} />
       <CursorLight accent={accent} pointer={pointer} reduced={reduced} dark={dark} />
-      <NnLogo color={colors.logo} pointer={pointer} progress={progress} reduced={reduced} layout={layout} />
-      <VoxelField accent={accent} base={colors.base} top={colors.top} pointer={pointer} reduced={reduced} mobile={mobile} />
+      <NnLogo
+        color={colors.logo}
+        accent={accent}
+        pointer={pointer}
+        progress={progress}
+        pulse={pulse}
+        reduced={reduced}
+        layout={layout}
+        meshRef={logoMesh}
+      />
+      <VoxelField
+        accent={accent}
+        base={colors.base}
+        top={colors.top}
+        pointer={pointer}
+        pulse={pulse}
+        reduced={reduced}
+        mobile={mobile}
+        originX={layout.x}
+      />
     </>
   )
 }
@@ -103,14 +250,36 @@ function CursorLight({
     const t = state.clock.elapsedTime
     const tx = p.active && !reduced ? p.x * 5 : Math.sin(t * 0.4) * 2.5 + 1.5
     // Kept above the floor so it lights the logo rather than the voxels.
-    const ty = p.active && !reduced ? Math.max(0.1, p.y * 2.6 + 0.5) : Math.cos(t * 0.3) * 0.6 + 0.9
-    light.current.position.x = damp(light.current.position.x, tx, 4, delta)
+    const ty = p.active && !reduced ? clamp(p.y * 2.6 + 0.5, 0.1, 3) : Math.cos(t * 0.3) * 0.6 + 0.9
+    light.current.position.x = damp(light.current.position.x, clamp(tx, -6, 6), 4, delta)
     light.current.position.y = damp(light.current.position.y, ty, 4, delta)
   })
   return <pointLight ref={light} position={[2, 0.8, 2.4]} intensity={dark ? 9 : 6} distance={6.5} decay={1.6} color={accent} />
 }
 
-function useNnGeometry() {
+/** The Blender model, centered and scaled to the same size as the SVG mark (1 unit tall). */
+function useModelGeometry() {
+  const gltf = useLoader(GLTFLoader, MODEL_URL)
+  const geometry = useMemo(() => {
+    let mesh: THREE.Mesh | undefined
+    gltf.scene.updateMatrixWorld(true)
+    gltf.scene.traverse((o) => {
+      if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh
+    })
+    if (!mesh) throw new Error('nn.glb has no mesh')
+    const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
+    geo.computeBoundingBox()
+    const height = geo.boundingBox!.getSize(new THREE.Vector3()).y
+    geo.center()
+    geo.scale(NN_HEIGHT / height, NN_HEIGHT / height, NN_HEIGHT / height)
+    return geo
+  }, [gltf])
+  useLayoutEffect(() => () => geometry.dispose(), [geometry])
+  return geometry
+}
+
+/** Fallback logo, extruded from the same outline as the SVG. */
+function useExtrudedGeometry() {
   const geometry = useMemo(() => {
     const shape = new THREE.Shape()
     NN_POINTS.forEach(([x, y], i) => {
@@ -121,10 +290,10 @@ function useNnGeometry() {
     })
     shape.closePath()
     const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.24,
+      depth: 0.16,
       bevelEnabled: true,
-      bevelThickness: 0.05,
-      bevelSize: 0.035,
+      bevelThickness: 0.04,
+      bevelSize: 0.04,
       bevelSegments: 1,
       curveSegments: 1,
     })
@@ -135,71 +304,175 @@ function useNnGeometry() {
   return geometry
 }
 
-/** The studio logo, extruded from the same outline as the SVG. */
+interface LogoMeshProps {
+  color: string
+  meshRef: RefObject<THREE.Mesh | null>
+}
+
+function LogoMesh({ geometry, color, meshRef }: LogoMeshProps & { geometry: THREE.BufferGeometry }) {
+  return (
+    <mesh ref={meshRef} geometry={geometry}>
+      <meshStandardMaterial color={color} metalness={0.25} roughness={0.42} flatShading />
+    </mesh>
+  )
+}
+
+function ModelLogo(props: LogoMeshProps) {
+  return <LogoMesh geometry={useModelGeometry()} {...props} />
+}
+
+function ExtrudedLogo(props: LogoMeshProps) {
+  return <LogoMesh geometry={useExtrudedGeometry()} {...props} />
+}
+
+/** Shows the extruded logo if the model file fails to load. */
+class ModelBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+/** The studio logo. Leans toward the cursor, rises on scroll, spins when clicked. */
 function NnLogo({
   color,
+  accent,
   pointer,
   progress,
+  pulse,
   reduced,
   layout: base,
+  meshRef,
 }: {
   color: string
+  accent: string
   pointer: RefObject<PointerState>
   progress: MotionValue<number>
+  pulse: RefObject<Pulse>
   reduced: boolean
   layout: { x: number; y: number; s: number }
+  meshRef: RefObject<THREE.Mesh | null>
 }) {
-  const group = useRef<THREE.Group>(null!)
-  const geometry = useNnGeometry()
+  const outer = useRef<THREE.Group>(null!)
+  const inner = useRef<THREE.Group>(null!)
+  const motion = useMemo(() => ({ rotX: 0.1, rotY: -0.9, spin: 0, target: 0, seen: 0 }), [])
 
   useFrame((state, delta) => {
-    const g = group.current
     const t = state.clock.elapsedTime
     const p = progress.get()
     const ptr = pointer.current
     const follow = ptr.active && !reduced
-    const rotY = -0.32 + (follow ? ptr.x * 0.35 : Math.sin(t * 0.35) * 0.12) + p * 1.1
-    const rotX = 0.1 + (follow ? -ptr.y * 0.18 : 0) - p * 0.25
-    g.rotation.y = damp(g.rotation.y, rotY, 3, delta)
-    g.rotation.x = damp(g.rotation.x, rotX, 3, delta)
+    motion.rotY = damp(motion.rotY, -0.32 + (follow ? ptr.x * 0.35 : Math.sin(t * 0.35) * 0.12) + p * 1.1, 3, delta)
+    motion.rotX = damp(motion.rotX, 0.1 + (follow ? -clamp(ptr.y, -1, 1) * 0.18 : 0) - p * 0.25, 3, delta)
+
+    // Each click adds a full turn. At most two turns queue up.
+    const pl = pulse.current
+    if (pl.spins !== motion.seen) {
+      motion.target = Math.min(motion.target + (pl.spins - motion.seen) * Math.PI * 2, motion.spin + Math.PI * 4)
+      motion.seen = pl.spins
+    }
+    motion.spin = damp(motion.spin, motion.target, 2.6, delta)
+    inner.current.rotation.set(motion.rotX, motion.rotY + motion.spin, 0)
+
+    const g = outer.current
     g.position.x = damp(g.position.x, base.x, 3, delta)
     g.position.y = base.y + (reduced ? 0 : Math.sin(t * 0.9) * 0.07) + p * 1.4
-    const s = damp(g.scale.x, base.s, reduced ? 100 : 2.2, delta)
-    g.scale.setScalar(s)
+    g.scale.setScalar(damp(g.scale.x, base.s, reduced ? 100 : 2.2, delta))
   })
 
   return (
-    <group ref={group} position={[base.x, base.y - 0.4, 0]} scale={base.s * 0.72} rotation={[0.1, -0.9, 0]}>
-      <mesh geometry={geometry}>
-        <meshStandardMaterial color={color} metalness={0.25} roughness={0.42} flatShading />
-      </mesh>
+    <group ref={outer} position={[base.x, base.y - 0.4, 0]} scale={base.s * 0.72}>
+      <group ref={inner} rotation={[0.1, -0.9, 0]}>
+        <ModelBoundary fallback={<ExtrudedLogo color={color} meshRef={meshRef} />}>
+          <Suspense fallback={null}>
+            <ModelLogo color={color} meshRef={meshRef} />
+          </Suspense>
+        </ModelBoundary>
+      </group>
+      <Orbiters accent={accent} color={color} pulse={pulse} reduced={reduced} />
     </group>
   )
 }
 
-/** A grid of cubes rolling like waves, rising under the cursor. */
+/** Small cubes circling the logo on a tilted ring. They whirl when the logo is clicked. */
+function Orbiters({ accent, color, pulse, reduced }: { accent: string; color: string; pulse: RefObject<Pulse>; reduced: boolean }) {
+  const mesh = useRef<THREE.InstancedMesh>(null!)
+  const items = useMemo(() => {
+    const rand = seeded(7)
+    return Array.from({ length: ORBITERS }, (_, i) => ({
+      phase: (i / ORBITERS) * Math.PI * 2 + rand() * 0.4,
+      radius: 1.2 + rand() * 0.4,
+      lift: (rand() - 0.5) * 0.45,
+      size: 0.04 + rand() * 0.055,
+      speed: 0.2 + rand() * 0.16,
+      axis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
+      tumble: 0.5 + rand() * 1.4,
+      accent: i % 3 === 0,
+    }))
+  }, [])
+  const tmp = useMemo(() => ({ object: new THREE.Object3D(), color: new THREE.Color(), travel: 0 }), [])
+
+  useLayoutEffect(() => {
+    items.forEach((it, i) => mesh.current.setColorAt(i, tmp.color.set(it.accent ? accent : color)))
+    mesh.current.instanceColor!.needsUpdate = true
+  }, [accent, color, items, tmp])
+
+  useFrame((state, delta) => {
+    const t = reduced ? 2 : state.clock.elapsedTime
+    const energy = pulse.current.energy
+    tmp.travel += reduced ? 0 : delta * (1 + energy * 7)
+    const grow = reduced ? 1 : smoothstep(t, 0.9, 2.4)
+    const o = tmp.object
+    items.forEach((it, i) => {
+      const a = it.phase + tmp.travel * it.speed
+      o.position.set(Math.cos(a) * it.radius, it.lift + Math.sin(t * 0.9 + i * 1.7) * 0.05, Math.sin(a) * it.radius)
+      o.quaternion.setFromAxisAngle(it.axis, t * it.tumble * (1 + energy))
+      o.scale.setScalar(it.size * grow * (1 + energy * 0.35))
+      o.updateMatrix()
+      mesh.current.setMatrixAt(i, o.matrix)
+    })
+    mesh.current.instanceMatrix.needsUpdate = true
+  })
+
+  return (
+    <group rotation={[0.32, 0, -0.16]}>
+      <instancedMesh ref={mesh} args={[undefined, undefined, ORBITERS]} frustumCulled={false}>
+        <boxGeometry />
+        <meshStandardMaterial roughness={0.5} metalness={0.2} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+/** A grid of cubes rolling like waves, rising under the cursor, rippling where you click. */
 function VoxelField({
   accent,
   base,
   top,
   pointer,
+  pulse,
   reduced,
   mobile,
+  originX,
 }: {
   accent: string
   base: string
   top: string
   pointer: RefObject<PointerState>
+  pulse: RefObject<Pulse>
   reduced: boolean
   mobile: boolean
+  originX: number
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null!)
   const { camera } = useThree()
   const cols = mobile ? 30 : 46
-  const rows = mobile ? 28 : 34
-  const cell = 0.42
+  const rows = mobile ? 30 : 36
   const count = cols * rows
-  const fieldY = -1.75
+  const halfWidth = ((cols - 1) / 2) * CELL
 
   const tmp = useMemo(
     () => ({
@@ -208,11 +481,13 @@ function VoxelField({
       base: new THREE.Color(),
       top: new THREE.Color(),
       accent: new THREE.Color(),
-      ray: new THREE.Raycaster(),
+      caster: new THREE.Raycaster(),
       ndc: new THREE.Vector2(),
-      plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -fieldY),
-      hit: new THREE.Vector3(),
-      focus: new THREE.Vector3(0, fieldY, -3),
+      aim: new THREE.Vector3(),
+      focus: new THREE.Vector3(0, FIELD_Y, -3),
+      ripples: [] as Ripple[],
+      nextAmbient: 5,
+      dropped: false,
     }),
     [],
   )
@@ -230,15 +505,25 @@ function VoxelField({
     const intro = reduced ? 1 : smoothstep(t, 0.15, 1.9)
     const ptr = pointer.current
 
-    // Where the cursor points on the field. Without a mouse, a slow path.
+    /** Where a point on screen lands on the field. */
+    const project = (x: number, y: number, lift: number) => {
+      tmp.caster.setFromCamera(tmp.ndc.set(x, y), camera)
+      landOnField(tmp.caster.ray, t, intro, lift, tmp.aim)
+      tmp.aim.x = clamp(tmp.aim.x, -halfWidth + 0.8, halfWidth - 0.8)
+      return tmp.aim
+    }
+    const spawn = (x: number, z: number, amp: number) => {
+      if (tmp.ripples.length >= 8) tmp.ripples.shift()
+      tmp.ripples.push({ x, z, born: t, amp })
+    }
+
+    // The bump follows the cursor. Without a mouse it drifts on a slow path.
     let tx: number
     let tz: number
     if (ptr.active && !reduced) {
-      tmp.ndc.set(ptr.x, ptr.y)
-      tmp.ray.setFromCamera(tmp.ndc, camera)
-      const hit = tmp.ray.ray.intersectPlane(tmp.plane, tmp.hit)
-      tx = hit ? hit.x : 0
-      tz = hit ? clamp(hit.z, -10, 0.6) : -3
+      const aim = project(ptr.x, ptr.y, BUMP * 0.85)
+      tx = aim.x
+      tz = aim.z
     } else {
       tx = Math.sin(t * 0.32) * 5
       tz = Math.cos(t * 0.24) * 2.5 - 3.5
@@ -246,28 +531,50 @@ function VoxelField({
     tmp.focus.x = damp(tmp.focus.x, tx, 3.5, delta)
     tmp.focus.z = damp(tmp.focus.z, tz, 3.5, delta)
 
-    const { object, color } = tmp
+    if (!reduced) {
+      const taps = pulse.current.fieldTaps
+      while (taps.length) {
+        const tap = taps.shift()!
+        const aim = project(tap.x, tap.y, 0.3)
+        spawn(aim.x, aim.z, 0.95)
+        tmp.nextAmbient = Math.max(tmp.nextAmbient, t + 5)
+      }
+      // One drop under the logo as the field rises, then a quiet ripple now and then.
+      if (!tmp.dropped && t > 1.3) {
+        tmp.dropped = true
+        spawn(originX, -0.6, 0.8)
+      }
+      if (t > tmp.nextAmbient) {
+        tmp.nextAmbient = t + 4.5 + Math.random() * 3
+        spawn((Math.random() * 2 - 1) * halfWidth * 0.6, -1.5 - Math.random() * 5, 0.45)
+      }
+      while (tmp.ripples.length && t - tmp.ripples[0].born > RIPPLE_LIFE) tmp.ripples.shift()
+    }
+
+    const { object, color, ripples } = tmp
     let i = 0
     for (let ix = 0; ix < cols; ix++) {
-      const x = (ix - (cols - 1) / 2) * cell
+      const x = (ix - (cols - 1) / 2) * CELL
       for (let iz = 0; iz < rows; iz++) {
-        const z = 2.6 - iz * cell
-        // Rows close to the camera flatten out so they never block the view.
-        const front = 1 - smoothstep(z, -0.4, 2.2)
-        const wave = Math.sin(x * 0.42 + t * 0.55) * Math.cos(z * 0.33 - t * 0.42) * 0.5 + 0.5
-        const swell = Math.sin((x + z) * 0.19 + t * 0.3) * 0.5 + 0.5
+        const z = FIELD_Z - iz * CELL
+        const f = front(z)
+        const n = near(z)
         const dx = x - tmp.focus.x
         const dz = z - tmp.focus.z
         const bump = Math.exp(-(dx * dx + dz * dz) / 2.2)
-        const h = (0.12 + wave * swell * 1.3 + bump * 1.2) * intro * front + 0.02
+        let ripple = 0
+        for (let r = 0; r < ripples.length; r++) ripple += rippleAt(ripples[r], x, z, t)
+        const h = Math.max(0.02, (terrain(x, z, t) * f + (bump * BUMP + ripple) * n) * intro + 0.02)
 
-        object.position.set(x, fieldY + h / 2, z)
+        object.position.set(x, FIELD_Y + h / 2, z)
         object.scale.set(1, h, 1)
         object.updateMatrix()
         mesh.current.setMatrixAt(i, object.matrix)
 
         color.copy(tmp.base).lerp(tmp.top, clamp(h / 1.3, 0, 1))
         if (h > 1.0) color.lerp(tmp.accent, clamp((h - 1.0) / 0.4, 0, 0.95))
+        // Ripple crests light up in the accent color as they pass.
+        if (ripple > 0.04) color.lerp(tmp.accent, clamp(ripple * n, 0, 0.8))
         mesh.current.setColorAt(i, color)
         i++
       }
@@ -278,7 +585,7 @@ function VoxelField({
 
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}>
-      <boxGeometry args={[cell * 0.86, 1, cell * 0.86]} />
+      <boxGeometry args={[CELL * 0.86, 1, CELL * 0.86]} />
       <meshStandardMaterial roughness={0.78} metalness={0.05} />
     </instancedMesh>
   )

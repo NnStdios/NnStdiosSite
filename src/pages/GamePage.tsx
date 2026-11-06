@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Cover } from '@/components/common/Cover'
 import { LinkButton } from '@/components/common/LinkButton'
 import { MemberAvatar } from '@/components/common/MemberAvatar'
+import { Picture } from '@/components/common/Picture'
 import { RichText } from '@/components/common/RichText'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Blocks } from '@/components/game/Blocks'
@@ -16,7 +17,6 @@ import { TrailerDialog } from '@/components/game/media'
 import { EASE_OUT, Reveal } from '@/components/motion/Reveal'
 import { Tilt } from '@/components/motion/Tilt'
 import { ImageReveal } from '@/components/motion/ImageReveal'
-import { Magnetic } from '@/components/motion/Magnetic'
 import { SplitHeading } from '@/components/motion/SplitHeading'
 import { MemberDialog } from '@/components/team/MemberDialog'
 import { useI18n } from '@/i18n'
@@ -70,7 +70,7 @@ function GameHero({ game }: { game: GameEntry }) {
           <motion.div {...enter(0.16)}>
             {game.logo ? (
               <h1 className="mt-6">
-                <img src={game.logo} alt={game.title} className="max-h-36 w-auto" />
+                <Picture src={game.logo} alt={game.title} priority className="max-h-36 w-auto" />
               </h1>
             ) : (
               <SplitHeading
@@ -88,13 +88,12 @@ function GameHero({ game }: { game: GameEntry }) {
           {(game.links?.length || game.trailer) && (
             <motion.div {...enter(0.32)} className="mt-9 flex flex-wrap gap-3">
               {game.links?.map((link, i) => (
-                <Magnetic key={link.url}>
-                  <LinkButton
-                    link={link}
-                    variant={i === 0 ? 'default' : 'outline'}
-                    className={i > 0 ? 'bg-background/40 backdrop-blur-sm' : undefined}
-                  />
-                </Magnetic>
+                <LinkButton
+                  key={link.url}
+                  link={link}
+                  variant={i === 0 ? 'default' : 'outline'}
+                  className={i > 0 ? 'bg-background/40 backdrop-blur-sm' : undefined}
+                />
               ))}
               {game.trailer && (
                 <>

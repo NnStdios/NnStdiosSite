@@ -35,6 +35,10 @@ function staticRoutes(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), staticRoutes()],
+  // Lets .jxl files be imported like other images.
+  assetsInclude: ['**/*.jxl'],
+  // The JPEG XL decoder worker uses ES module imports.
+  worker: { format: 'es' },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { NnMark } from '@/components/brand/Logo'
 import { EASE_OUT } from '@/components/motion/Reveal'
 import { useIntroDone } from '@/components/motion/Intro'
-import { Magnetic } from '@/components/motion/Magnetic'
 import type { PointerState } from '@/components/three/HeroScene'
 import { useI18n } from '@/i18n'
 import { useTheme } from '@/lib/theme'
@@ -66,7 +65,7 @@ export function Hero() {
   const inView = useInView(ref)
   const [ready, setReady] = useState(false)
   const [colors, setColors] = useState({ accent: site.accent, background: '#0e1014' })
-  const pointer = useRef<PointerState>({ x: 0, y: 0, active: false })
+  const pointer = useRef<PointerState>({ x: 0, y: 0, active: false, taps: [] })
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const sceneOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0])
@@ -78,15 +77,50 @@ export function Hero() {
     setColors({ accent: readCssColor('--brand'), background: readCssColor('--background') })
   }, [theme])
 
+  // The cursor is measured against the hero itself (which the canvas fills),
+  // and measured again on scroll, so the scene always knows where it points.
   useEffect(() => {
+    const section = ref.current
+    if (!section) return
+    const p = pointer.current
+    let clientX = 0
+    let clientY = 0
+    const toScene = (x: number, y: number) => {
+      const r = section.getBoundingClientRect()
+      return { x: ((x - r.left) / r.width) * 2 - 1, y: -(((y - r.top) / r.height) * 2 - 1) }
+    }
+    const update = () => {
+      if (!p.active) return
+      const n = toScene(clientX, clientY)
+      p.x = n.x
+      p.y = n.y
+    }
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      pointer.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
-      pointer.current.active = true
+      clientX = e.clientX
+      clientY = e.clientY
+      p.active = true
+      update()
+    }
+    // Leaving the window hands the scene back to its own idle motion.
+    const onOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) p.active = false
+    }
+    // A click or tap on empty hero space sends a ripple across the field.
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as Element).closest('a, button')) return
+      if (p.taps.length < 6) p.taps.push(toScene(e.clientX, e.clientY))
     }
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+    window.addEventListener('pointerout', onOut, { passive: true })
+    window.addEventListener('scroll', update, { passive: true })
+    section.addEventListener('pointerdown', onDown, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerout', onOut)
+      window.removeEventListener('scroll', update)
+      section.removeEventListener('pointerdown', onDown)
+    }
   }, [])
 
   const fallback = (
@@ -96,7 +130,7 @@ export function Hero() {
   )
 
   return (
-    <section ref={ref} id="top" className="relative isolate min-h-[100dvh] overflow-hidden">
+    <section ref={ref} id="top" className="relative isolate min-h-[100svh] overflow-hidden">
       <motion.div style={{ opacity: sceneOpacity }} className="absolute inset-0 -z-10">
         <div className={`absolute inset-0 transition-opacity duration-[1400ms] ${ready ? 'opacity-100' : 'opacity-0'}`}>
           <SceneBoundary fallback={fallback}>
@@ -119,7 +153,7 @@ export function Hero() {
         <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-background via-background/80 to-transparent md:h-48 md:via-background/40" />
       </motion.div>
 
-      <div className="mx-auto flex min-h-[100dvh] max-w-7xl items-end px-4 pt-28 pb-14 md:items-center md:px-8 md:pt-24 md:pb-24">
+      <div className="mx-auto flex min-h-[100svh] max-w-7xl items-end px-4 pt-28 pb-14 md:items-center md:px-8 md:pt-24 md:pb-24">
         <motion.div style={reduce ? undefined : { y: contentY, opacity: contentOpacity }} className="max-w-2xl">
           <h1 className="font-display text-[2.5rem] leading-[1.04] font-bold tracking-tight sm:text-6xl lg:text-7xl">
             <HeadlineWords text={tx(site.hero.title)} play={introDone} />
@@ -139,19 +173,15 @@ export function Hero() {
             transition={{ duration: 0.9, delay: 0.8, ease: EASE_OUT }}
             className="mt-9 flex flex-wrap gap-3"
           >
-            <Magnetic>
-              <Button asChild size="lg" className="group">
-                <Link to="/#games">
-                  {t.hero.primary}
-                  <ArrowDown weight="bold" className="transition-transform duration-300 group-hover:translate-y-0.5" />
-                </Link>
-              </Button>
-            </Magnetic>
-            <Magnetic>
-              <Button asChild size="lg" variant="outline" className="bg-background/40 backdrop-blur-sm">
-                <Link to="/#team">{t.hero.secondary}</Link>
-              </Button>
-            </Magnetic>
+            <Button asChild size="lg" className="group">
+              <Link to="/#games">
+                {t.hero.primary}
+                <ArrowDown weight="bold" className="transition-transform duration-300 group-hover:translate-y-0.5" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="bg-background/40 backdrop-blur-sm">
+              <Link to="/#team">{t.hero.secondary}</Link>
+            </Button>
           </motion.div>
         </motion.div>
       </div>

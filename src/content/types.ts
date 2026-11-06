@@ -9,6 +9,9 @@
  * Your editor will autocomplete every field and warn you about typos.
  */
 
+import type { ImageSource } from '@/lib/image'
+export type { ImageSource }
+
 export const LANGS = ['sr', 'en', 'ru'] as const
 export type Lang = (typeof LANGS)[number]
 
@@ -100,10 +103,10 @@ export type GameStatus = 'released' | 'in-development' | 'prototype' | 'game-jam
 export type Block =
   | { type: 'heading'; text: Text }
   | { type: 'text'; text: Text; lead?: boolean }
-  | { type: 'image'; src: string; alt?: Text; caption?: Text; wide?: boolean }
+  | { type: 'image'; src: ImageSource; alt?: Text; caption?: Text; wide?: boolean }
   | {
       type: 'gallery'
-      images: { src: string; alt?: Text; caption?: Text }[]
+      images: { src: ImageSource; alt?: Text; caption?: Text }[]
       columns?: 2 | 3
     }
   | { type: 'video'; youtube: string; caption?: Text }
@@ -125,10 +128,14 @@ export interface Game {
   description: Text
   status: GameStatus
 
-  /** Cover art, ideally 16:9 or wider. Put files in /public/games/<slug>/. */
-  cover?: string
+  /**
+   * Cover art, ideally 16:9 or wider. Put files in /public/games/<slug>/.
+   * Any image works, JPEG XL included. A list picks the first format the
+   * browser can show: ['/games/x/cover.jxl', '/games/x/cover.webp']
+   */
+  cover?: ImageSource
   /** Optional logo shown on top of the cover on the game page. */
-  logo?: string
+  logo?: ImageSource
   /**
    * Accent color for this game's page (hex). The whole page, including
    * buttons and highlights, takes on this color. Defaults to the site accent.
@@ -168,8 +175,8 @@ export interface Member {
   id: string
   name: string
   role: Text
-  /** Image URL or a file in /public/team/. Shows initials if missing or broken. */
-  avatar?: string
+  /** Image URL or a file in /public/team/ (.jxl works too). Shows initials if missing or broken. */
+  avatar?: ImageSource
   bio: Text
   skills?: string[]
   links?: LinkItem[]

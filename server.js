@@ -23,6 +23,9 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.jxl': 'image/jxl',
+  '.wasm': 'application/wasm',
+  '.glb': 'model/gltf-binary',
   '.avif': 'image/avif',
   '.gif': 'image/gif',
   '.ico': 'image/x-icon',
@@ -31,7 +34,7 @@ const TYPES = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
 }
-const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.txt', '.svg'])
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.txt', '.svg', '.wasm', '.glb'])
 
 // Fajlovi se čitaju jednom i drže u memoriji (ceo sajt je par MB).
 const cache = new Map()
