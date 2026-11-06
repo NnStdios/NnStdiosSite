@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useI18n } from '@/i18n'
 import { useLenisLock } from '@/lib/scroll'
+import { useMediaQuery } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { LanguageSwitcher, ThemeToggle } from './Controls'
 import { Socials } from './Socials'
@@ -31,6 +32,8 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoveredNav, setHoveredNav] = useState<string | null>(null)
   const introDone = useIntroDone()
+  // On computers the bar always stays on screen. Phones hide it while scrolling down to save space.
+  const desktop = useMediaQuery('(min-width: 768px)')
   useLenisLock(menuOpen)
 
   // Hides after scrolling down a little and comes back after scrolling up a little.
@@ -52,7 +55,7 @@ export function Header() {
   return (
     <motion.header
       initial={false}
-      animate={{ y: !introDone || (hidden && !menuOpen) ? '-130%' : '0%' }}
+      animate={{ y: !introDone || (hidden && !desktop && !menuOpen) ? '-130%' : '0%' }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6"
     >
@@ -64,8 +67,9 @@ export function Header() {
       </a>
       <div
         className={cn(
-          'mx-auto flex h-14 max-w-7xl items-center justify-between rounded-full border pr-2 pl-5 transition-[background-color,border-color,box-shadow] duration-500',
-          scrolled ? 'border-border bg-background/70 shadow-lg shadow-black/5 backdrop-blur-xl' : 'border-transparent',
+          // A floating island: always a glassy pill, a little more solid once the page scrolls.
+          'mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 rounded-full border pr-2 pl-5 shadow-lg backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-500',
+          scrolled ? 'border-border bg-background/75 shadow-black/15' : 'border-border/60 bg-background/45 shadow-black/5',
         )}
       >
         <Link to="/" className="text-lg" aria-label="NnStdios">

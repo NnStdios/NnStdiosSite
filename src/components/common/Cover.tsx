@@ -38,7 +38,7 @@ export function Cover({ src, title, accent, className, priority }: CoverProps) {
         ].join(','),
       }}
     >
-      <NnMark className="absolute -right-[6%] -bottom-[20%] w-[68%] text-white opacity-[0.06]" />
+      <NnMark className="absolute top-[9%] right-[6%] w-[44%] text-white opacity-[0.08]" />
       <span className="absolute bottom-[9%] left-[6%] right-[6%] font-display text-[11cqw] leading-none font-bold tracking-tight text-white/92">
         {title}
       </span>

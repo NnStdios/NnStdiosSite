@@ -34,6 +34,10 @@ interface Pulse {
   spins: number
   /** Clicks that missed the logo and become ripples. */
   fieldTaps: { x: number; y: number }[]
+  /** World-space box around the logo, refreshed every frame by the field. */
+  logo: THREE.Box3
+  /** How high the logo's bottom has to be so no cube covers it (world y). */
+  needBottom: number
 }
 
 const { damp, clamp, smoothstep } = THREE.MathUtils
@@ -51,6 +55,11 @@ const BUMP = 1.2
 /** The cursor bump stays between these depths, where the fog is still light. */
 const NEAR_Z = 3.2
 const FAR_Z = -5.5
+
+/** Space kept between the logo and the cubes that carry it. */
+const GAP = 0.06
+/** Screen space kept free above the logo for the navigation bar, in pixels. */
+const TOP_MARGIN_PX = 88
 
 const RIPPLE_LIFE = 3.6
 const RIPPLE_SPEED = 3.4
@@ -161,7 +170,7 @@ function Scene({ accent, background, dark, progress, pointer, reduced }: HeroSce
   const mobile = size.width < 768
   const portrait = size.width / size.height < 1
   const logoMesh = useRef<THREE.Mesh>(null)
-  const pulse = useRef<Pulse>({ energy: 0, spins: 0, fieldTaps: [] })
+  const pulse = useRef<Pulse>({ energy: 0, spins: 0, fieldTaps: [], logo: new THREE.Box3(), needBottom: -Infinity })
   const tmp = useMemo(() => ({ caster: new THREE.Raycaster(), ndc: new THREE.Vector2(), box: new THREE.Box3() }), [])
 
   // Logo sits on the right on wide screens and above the text on tall ones.
@@ -222,6 +231,7 @@ function Scene({ accent, background, dark, progress, pointer, reduced }: HeroSce
         reduced={reduced}
         mobile={mobile}
         originX={layout.x}
+        logoMesh={logoMesh}
       />
     </>
   )
@@ -301,7 +311,9 @@ function NnLogo({
   const outer = useRef<THREE.Group>(null!)
   const inner = useRef<THREE.Group>(null!)
   const geometry = useNnGeometry()
-  const motion = useMemo(() => ({ rotX: 0.1, rotY: -0.9, spin: 0, target: 0, seen: 0 }), [])
+  const { camera, size } = useThree()
+  const motion = useMemo(() => ({ rotX: 0.1, rotY: -0.9, spin: 0, target: 0, seen: 0, lift: 0 }), [])
+  const ray = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime
@@ -321,8 +333,26 @@ function NnLogo({
     inner.current.rotation.set(motion.rotX, motion.rotY + motion.spin, 0)
 
     const g = outer.current
+
+    // The logo always stays fully in view. Cubes rising under or in front of it
+    // push it up (they become its pedestal), but never past the top of the
+    // frame below the navigation bar. If it would not fit, it moves down.
+    const box = pl.logo
+    if (!box.isEmpty()) {
+      ray
+        .set(0, 1 - (2 * TOP_MARGIN_PX) / size.height, 0.5)
+        .unproject(camera)
+        .sub(camera.position)
+      const visibleTop = camera.position.y + (ray.y * (g.position.z - camera.position.z)) / ray.z
+      const room = visibleTop - (box.max.y - motion.lift)
+      const want = pl.needBottom - (box.min.y - motion.lift)
+      const target = room < 0 ? room : clamp(want, 0, room)
+      const urgent = target > motion.lift || target === room
+      motion.lift = damp(motion.lift, target, reduced ? 100 : urgent ? 8 : 2.5, delta)
+    }
+
     g.position.x = damp(g.position.x, base.x, 3, delta)
-    g.position.y = base.y + (reduced ? 0 : Math.sin(t * 0.9) * 0.07) + p * 1.4
+    g.position.y = base.y + (reduced ? 0 : Math.sin(t * 0.9) * 0.07) + motion.lift
     g.scale.setScalar(damp(g.scale.x, base.s, reduced ? 100 : 2.2, delta))
   })
 
@@ -398,6 +428,7 @@ function VoxelField({
   reduced,
   mobile,
   originX,
+  logoMesh,
 }: {
   accent: string
   base: string
@@ -407,6 +438,7 @@ function VoxelField({
   reduced: boolean
   mobile: boolean
   originX: number
+  logoMesh: RefObject<THREE.Mesh | null>
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null!)
   const { camera } = useThree()
@@ -492,6 +524,20 @@ function VoxelField({
       while (tmp.ripples.length && t - tmp.ripples[0].born > RIPPLE_LIFE) tmp.ripples.shift()
     }
 
+    // Where the logo is right now, so cubes in front of or under it never cover it.
+    const box = pulse.current.logo
+    const logo = logoMesh.current
+    if (logo) {
+      logo.updateWorldMatrix(true, false)
+      box.setFromObject(logo)
+    }
+    const guard = !!logo && !box.isEmpty()
+    const { x: camX, y: camY, z: camZ } = camera.position
+    const logoZ = (box.min.z + box.max.z) / 2
+    const floor = box.min.y - GAP
+    const half = CELL * 0.43
+    let need = -Infinity
+
     const { object, color, ripples } = tmp
     let i = 0
     for (let ix = 0; ix < cols; ix++) {
@@ -505,7 +551,20 @@ function VoxelField({
         const bump = Math.exp(-(dx * dx + dz * dz) / 2.2)
         let ripple = 0
         for (let r = 0; r < ripples.length; r++) ripple += rippleAt(ripples[r], x, z, t)
-        const h = Math.max(0.02, (terrain(x, z, t) * f + (bump * BUMP + ripple) * n) * intro + 0.02)
+        let h = Math.max(0.02, (terrain(x, z, t) * f + (bump * BUMP + ripple) * n) * intro + 0.02)
+
+        if (guard && z + half > box.min.z) {
+          // How high this cube's top reaches at the logo's depth, as seen from the camera.
+          const k = (camZ - logoZ) / (camZ - (z - half))
+          const left = camX + (x - half - camX) * k
+          const right = camX + (x + half - camX) * k
+          if (right > box.min.x && left < box.max.x) {
+            const reach = camY + (FIELD_Y + h - camY) * k
+            if (reach > need) need = reach
+            // Cubes stop just under the logo, so it rests on them.
+            if (reach > floor) h = Math.max(0.02, camY + (floor - camY) / k - FIELD_Y)
+          }
+        }
 
         object.position.set(x, FIELD_Y + h / 2, z)
         object.scale.set(1, h, 1)
@@ -520,6 +579,7 @@ function VoxelField({
         i++
       }
     }
+    pulse.current.needBottom = need + GAP
     mesh.current.instanceMatrix.needsUpdate = true
     mesh.current.instanceColor!.needsUpdate = true
   })

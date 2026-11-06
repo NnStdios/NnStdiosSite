@@ -23,7 +23,8 @@ export function ContactSection() {
           backgroundImage: 'radial-gradient(60% 55% at 50% 100%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 70%)',
         }}
       />
-      <DrawnMark className="absolute bottom-[-10%] left-1/2 -z-10 w-[min(1100px,140vw)] -translate-x-1/2" />
+      {/* Centered and sized to the section, so the whole mark is always visible */}
+      <DrawnMark className="absolute top-1/2 left-1/2 -z-10 max-h-[86%] w-[min(1000px,92vw)] -translate-x-1/2 -translate-y-1/2" />
 
       <div className="mx-auto max-w-4xl px-4 text-center md:px-8">
         <SplitHeading text={t.contact.title} className="font-display text-4xl font-bold tracking-tight text-balance md:text-6xl" />
