@@ -1,7 +1,6 @@
-import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { Component, Suspense, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MotionValue } from 'motion/react'
 import { NN_HEIGHT, NN_POINTS, NN_WIDTH } from '@/components/brand/nn-mark'
 
@@ -38,10 +37,6 @@ interface Pulse {
 }
 
 const { damp, clamp, smoothstep } = THREE.MathUtils
-
-/** Exported from Blender (NnStudios.blend), bevel applied. */
-const MODEL_URL = `${import.meta.env.BASE_URL}models/nn.glb`
-useLoader.preload(GLTFLoader, MODEL_URL)
 
 const palette = {
   dark: { base: '#161b23', top: '#3a4352', logo: '#465062' },
@@ -257,29 +252,8 @@ function CursorLight({
   return <pointLight ref={light} position={[2, 0.8, 2.4]} intensity={dark ? 9 : 6} distance={6.5} decay={1.6} color={accent} />
 }
 
-/** The Blender model, centered and scaled to the same size as the SVG mark (1 unit tall). */
-function useModelGeometry() {
-  const gltf = useLoader(GLTFLoader, MODEL_URL)
-  const geometry = useMemo(() => {
-    let mesh: THREE.Mesh | undefined
-    gltf.scene.updateMatrixWorld(true)
-    gltf.scene.traverse((o) => {
-      if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh
-    })
-    if (!mesh) throw new Error('nn.glb has no mesh')
-    const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
-    geo.computeBoundingBox()
-    const height = geo.boundingBox!.getSize(new THREE.Vector3()).y
-    geo.center()
-    geo.scale(NN_HEIGHT / height, NN_HEIGHT / height, NN_HEIGHT / height)
-    return geo
-  }, [gltf])
-  useLayoutEffect(() => () => geometry.dispose(), [geometry])
-  return geometry
-}
-
-/** Fallback logo, extruded from the same outline as the SVG. */
-function useExtrudedGeometry() {
+/** The studio logo, extruded from the same outline as the SVG. */
+function useNnGeometry() {
   const geometry = useMemo(() => {
     const shape = new THREE.Shape()
     NN_POINTS.forEach(([x, y], i) => {
@@ -290,10 +264,10 @@ function useExtrudedGeometry() {
     })
     shape.closePath()
     const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.16,
+      depth: 0.24,
       bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.04,
+      bevelThickness: 0.05,
+      bevelSize: 0.035,
       bevelSegments: 1,
       curveSegments: 1,
     })
@@ -302,38 +276,6 @@ function useExtrudedGeometry() {
   }, [])
   useLayoutEffect(() => () => geometry.dispose(), [geometry])
   return geometry
-}
-
-interface LogoMeshProps {
-  color: string
-  meshRef: RefObject<THREE.Mesh | null>
-}
-
-function LogoMesh({ geometry, color, meshRef }: LogoMeshProps & { geometry: THREE.BufferGeometry }) {
-  return (
-    <mesh ref={meshRef} geometry={geometry}>
-      <meshStandardMaterial color={color} metalness={0.25} roughness={0.42} flatShading />
-    </mesh>
-  )
-}
-
-function ModelLogo(props: LogoMeshProps) {
-  return <LogoMesh geometry={useModelGeometry()} {...props} />
-}
-
-function ExtrudedLogo(props: LogoMeshProps) {
-  return <LogoMesh geometry={useExtrudedGeometry()} {...props} />
-}
-
-/** Shows the extruded logo if the model file fails to load. */
-class ModelBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
 }
 
 /** The studio logo. Leans toward the cursor, rises on scroll, spins when clicked. */
@@ -358,6 +300,7 @@ function NnLogo({
 }) {
   const outer = useRef<THREE.Group>(null!)
   const inner = useRef<THREE.Group>(null!)
+  const geometry = useNnGeometry()
   const motion = useMemo(() => ({ rotX: 0.1, rotY: -0.9, spin: 0, target: 0, seen: 0 }), [])
 
   useFrame((state, delta) => {
@@ -386,11 +329,9 @@ function NnLogo({
   return (
     <group ref={outer} position={[base.x, base.y - 0.4, 0]} scale={base.s * 0.72}>
       <group ref={inner} rotation={[0.1, -0.9, 0]}>
-        <ModelBoundary fallback={<ExtrudedLogo color={color} meshRef={meshRef} />}>
-          <Suspense fallback={null}>
-            <ModelLogo color={color} meshRef={meshRef} />
-          </Suspense>
-        </ModelBoundary>
+        <mesh ref={meshRef} geometry={geometry}>
+          <meshStandardMaterial color={color} metalness={0.25} roughness={0.42} flatShading />
+        </mesh>
       </group>
       <Orbiters accent={accent} color={color} pulse={pulse} reduced={reduced} />
     </group>

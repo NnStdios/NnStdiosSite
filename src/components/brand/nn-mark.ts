@@ -1,5 +1,7 @@
 /**
- * Outline of the NnStdios "NN" logo, traced from the original 3D render.
+ * Outline of the NnStdios "NN" logo, taken from the front face of the logo
+ * in NnStudios.blend (9 x 5 units there). Stems are 0.2 wide and each diagonal
+ * meets the stems exactly at their corners.
  * Units: height 1, width 1.8, y pointing up. Shared by the SVG logo and
  * the 3D hero model so both always match.
  */
@@ -9,20 +11,20 @@ export const NN_HEIGHT = 1
 export const NN_POINTS: [number, number][] = [
   [0, 0],
   [0, 1],
-  [0.15, 1],
-  [0.79, 0.302],
-  [0.79, 1],
-  [0.94, 1],
-  [1.58, 0.302],
-  [1.58, 1],
+  [0.2, 1],
+  [0.8, 0.25],
+  [0.8, 1],
+  [1, 1],
+  [1.6, 0.25],
+  [1.6, 1],
   [1.8, 1],
   [1.8, 0],
-  [1.6197, 0],
-  [1.01, 0.665],
-  [1.01, 0],
-  [0.8297, 0],
-  [0.22, 0.665],
-  [0.22, 0],
+  [1.6, 0],
+  [1, 0.75],
+  [1, 0],
+  [0.8, 0],
+  [0.2, 0.75],
+  [0.2, 0],
 ]
 
 /** SVG path in a 180 x 100 box. */

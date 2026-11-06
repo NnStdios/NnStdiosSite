@@ -74,7 +74,7 @@ src/
   i18n/           jezici i prevodi interfejsa
   components/
     ui/           shadcn komponente
-    three/        3D hero scena (NN logo iz public/models/nn.glb + voxel polje)
+    three/        3D hero scena (NN logo + voxel polje)
     home/         sekcije početne strane
     game/         stranica igre, blokovi, galerija, video
   pages/          Home, GamePage, NotFound
