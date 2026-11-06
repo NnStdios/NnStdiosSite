@@ -1,1 +1,62 @@
-# NnStdios Site
+# NnStdios sajt
+
+Sajt za [nnstdios.com](https://nnstdios.com). React + Vite + Tailwind v4 + shadcn/ui, sa Motion animacijama, Lenis smooth scroll-om i 3D hero scenom u React Three Fiber-u. Sajt je na srpskom, engleskom i ruskom.
+
+## Pokretanje
+
+```bash
+npm install
+npm run dev        # lokalni server na http://localhost:5173
+npm run build      # proverava tipove i pravi dist/
+npm run preview    # pregled build-a
+```
+
+Sadržaj foldera `dist/` se kači na bilo koji statički hosting. Build pravi i `dist/games/<igra>/index.html` i `dist/404.html`, tako da direktni linkovi kao `nnstdios.com/games/katana` rade bez posebnih rewrite pravila.
+
+## Gde se šta menja
+
+Sav sadržaj je u `src/content`. Editor sam dopunjuje polja i javlja grešku ako nešto fali.
+
+| Fajl | Šta je unutra |
+| --- | --- |
+| `src/content/site.ts` | Naslov i tekst na vrhu, "o nama", linkovi, podržavaoci, raniji radovi, glavna boja sajta (`accent`) |
+| `src/content/team.ts` | Članovi tima |
+| `src/content/games/*.ts` | Jedna igra = jedan fajl. Ime fajla je URL (`katana.ts` je `/games/katana`) |
+| `src/i18n/locales/*.ts` | Tekst interfejsa (dugmad, naslovi sekcija) na sva tri jezika |
+
+### Prevodi
+
+Svako tekstualno polje može biti običan string (isti na svim jezicima) ili objekat:
+
+```ts
+tagline: { sr: 'Zdravo', en: 'Hello', ru: 'Привет' }
+```
+
+Ako neki jezik fali, koristi se engleski, pa srpski, pa ruski.
+
+### Nova igra
+
+1. Kopiraj `src/content/games/_template.ts` u npr. `portal-shift.ts`.
+2. Popuni polja. Sve opcije (galerija, video, statistike, timeline, citati...) su objašnjene u `driftlight.ts`.
+3. Slike stavi u `public/games/portal-shift/` i koristi ih kao `'/games/portal-shift/cover.webp'`.
+4. Igra bez slike dobija generisan cover od naslova i boje (`accent`).
+
+Svaka igra može da ima svoju boju (`accent: '#38c6b4'`) i cela njena stranica se tako oboji. `hidden: true` sakriva igru bez brisanja fajla, a `featured: true` je stavlja kao veliku karticu na početnoj.
+
+### Član tima
+
+U `team.ts` dodaj objekat sa `id`, `name`, `role`, `bio`. Ako `id` dodaš u `team: [...]` neke igre, ta igra se automatski pojavljuje na kartici člana. Za `avatar` je najbolje staviti lokalnu sliku (`/team/ime.webp` u `public/team/`), jer se Discord linkovi pokvare kad neko promeni sliku.
+
+## Struktura
+
+```
+src/
+  content/        sadržaj (site, team, games)
+  i18n/           jezici i prevodi interfejsa
+  components/
+    ui/           shadcn komponente
+    three/        3D hero scena (NN logo + voxel polje)
+    home/         sekcije početne strane
+    game/         stranica igre, blokovi, galerija, video
+  pages/          Home, GamePage, NotFound
+```

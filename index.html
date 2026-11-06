@@ -1,13 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NNStudios Game Development Group Landing Page</title>
+    <title>NnStdios</title>
+    <meta name="description" content="NnStdios (No Name Studios) is a small independent team of Unity developers making 3D games for PC." />
+    <meta name="theme-color" content="#121419" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/nn-512.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NnStdios" />
+    <meta property="og:title" content="NnStdios" />
+    <meta property="og:description" content="A small independent team of Unity developers making 3D games for PC." />
+    <meta property="og:image" content="https://nnstdios.com/brand/nn-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      // Apply saved theme and language before first paint (no flash).
+      try {
+        var t = localStorage.getItem('nn-theme')
+        if (t === 'light') document.documentElement.classList.remove('dark')
+        var l = localStorage.getItem('nn-lang')
+        if (l) document.documentElement.lang = l
+      } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

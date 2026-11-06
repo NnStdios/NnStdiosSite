@@ -1,0 +1,128 @@
+import {
+  AppStoreLogo,
+  Bomb,
+  Clock,
+  Code,
+  Compass,
+  Cube,
+  DiscordLogo,
+  DownloadSimple,
+  EnvelopeSimple,
+  Eye,
+  Flame,
+  GameController,
+  GitBranch,
+  GithubLogo,
+  GitlabLogo,
+  Globe,
+  GooglePlayLogo,
+  Heart,
+  InstagramLogo,
+  Keyboard,
+  Lighthouse,
+  Lightning,
+  LinkedinLogo,
+  MapTrifold,
+  Moon,
+  Mountains,
+  MusicNotes,
+  PaintBrush,
+  Palette,
+  PuzzlePiece,
+  Skull,
+  SoundcloudLogo,
+  Sparkle,
+  SpeakerHigh,
+  Star,
+  SteamLogo,
+  Sun,
+  Sword,
+  Target,
+  TelegramLogo,
+  TiktokLogo,
+  Timer,
+  Translate,
+  Trophy,
+  TwitchLogo,
+  Users,
+  Waves,
+  Wrench,
+  XLogo,
+  YoutubeLogo,
+  type Icon,
+} from '@phosphor-icons/react'
+import type { IconName, LinkItem, LinkKind } from '@/content/types'
+import type { Dictionary } from '@/i18n/locales/en'
+
+export const featureIcons: Record<IconName, Icon> = {
+  sword: Sword,
+  lightning: Lightning,
+  flame: Flame,
+  bomb: Bomb,
+  target: Target,
+  clock: Clock,
+  timer: Timer,
+  trophy: Trophy,
+  gamepad: GameController,
+  keyboard: Keyboard,
+  palette: Palette,
+  paint: PaintBrush,
+  cube: Cube,
+  music: MusicNotes,
+  speaker: SpeakerHigh,
+  users: Users,
+  globe: Globe,
+  map: MapTrifold,
+  compass: Compass,
+  mountains: Mountains,
+  lighthouse: Lighthouse,
+  waves: Waves,
+  moon: Moon,
+  sun: Sun,
+  eye: Eye,
+  heart: Heart,
+  skull: Skull,
+  star: Star,
+  sparkle: Sparkle,
+  puzzle: PuzzlePiece,
+  code: Code,
+  wrench: Wrench,
+  translate: Translate,
+}
+
+const linkMeta: Record<LinkKind, { icon: Icon; label: string | ((t: Dictionary) => string) }> = {
+  steam: { icon: SteamLogo, label: 'Steam' },
+  itch: { icon: GameController, label: 'itch.io' },
+  github: { icon: GithubLogo, label: 'GitHub' },
+  gitlab: { icon: GitlabLogo, label: 'GitLab' },
+  git: { icon: GitBranch, label: (t) => t.links.git },
+  website: { icon: Globe, label: (t) => t.links.website },
+  youtube: { icon: YoutubeLogo, label: 'YouTube' },
+  discord: { icon: DiscordLogo, label: 'Discord' },
+  twitter: { icon: XLogo, label: 'X' },
+  telegram: { icon: TelegramLogo, label: 'Telegram' },
+  instagram: { icon: InstagramLogo, label: 'Instagram' },
+  tiktok: { icon: TiktokLogo, label: 'TikTok' },
+  twitch: { icon: TwitchLogo, label: 'Twitch' },
+  artstation: { icon: Palette, label: 'ArtStation' },
+  linkedin: { icon: LinkedinLogo, label: 'LinkedIn' },
+  soundcloud: { icon: SoundcloudLogo, label: 'SoundCloud' },
+  playstore: { icon: GooglePlayLogo, label: 'Google Play' },
+  appstore: { icon: AppStoreLogo, label: 'App Store' },
+  download: { icon: DownloadSimple, label: (t) => t.links.download },
+  email: { icon: EnvelopeSimple, label: (t) => t.links.email },
+}
+
+export function linkIcon(kind: LinkKind): Icon {
+  return linkMeta[kind].icon
+}
+
+export function linkLabel(link: LinkItem, t: Dictionary, tx: (v: LinkItem['label']) => string) {
+  if (link.label) return tx(link.label)
+  const label = linkMeta[link.kind].label
+  return typeof label === 'function' ? label(t) : label
+}
+
+export function linkHref(link: LinkItem) {
+  return link.kind === 'email' && !link.url.startsWith('mailto:') ? `mailto:${link.url}` : link.url
+}
