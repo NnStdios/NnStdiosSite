@@ -4,6 +4,8 @@ Sajt za [nnstdios.com](https://nnstdios.com). React + Vite + Tailwind v4 + shadc
 
 ## Pokretanje
 
+Treba Node 26 ili noviji (verzija je i u `.nvmrc`).
+
 ```bash
 npm install
 npm run dev        # lokalni server na http://localhost:5173
@@ -19,7 +21,7 @@ npm run preview    # pregled build-a
 podman compose down && podman compose up -d --build
 ```
 
-`server.js` je mali Node server bez zavisnosti koji poslužuje `dist/` (`PORT`, podrazumevano 3000, healthcheck na `/healthz`). Može i bez njega: `dist/` radi na bilo kom statičkom hostingu, jer build pravi i `dist/games/<igra>/index.html` i `dist/404.html`. Ako server nije `server.js`, neka šalje `image/jxl` za `.jxl` i `application/wasm` za `.wasm`.
+`server.js` je mali Node server bez zavisnosti koji poslužuje `dist/` (`PORT`, podrazumevano 3000, healthcheck na `/healthz`). Može i bez njega: `dist/` radi na bilo kom statičkom hostingu, jer build pravi i `dist/games/<igra>/index.html` i `dist/404.html`. Docker image na serveru treba da bude `node:26-alpine`. Ako server nije `server.js`, neka šalje `image/jxl` za `.jxl` i `application/wasm` za `.wasm`.
 
 ## Gde se šta menja
 
