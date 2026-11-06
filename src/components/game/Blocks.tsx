@@ -1,13 +1,65 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, type Variants } from 'motion/react'
 import { CheckCircle, Info, Quotes, Warning } from '@phosphor-icons/react'
 import type { Block } from '@/content/types'
 import { Separator } from '@/components/ui/separator'
 import { RichText, renderInline } from '@/components/common/RichText'
 import { featureIcons } from '@/components/common/icons'
-import { Reveal } from '@/components/motion/Reveal'
+import { EASE_OUT, Reveal } from '@/components/motion/Reveal'
+import { CountUp } from '@/components/motion/CountUp'
+import { ImageReveal } from '@/components/motion/ImageReveal'
+import { SplitHeading } from '@/components/motion/SplitHeading'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { Lightbox, YouTube, type LightboxImage } from './media'
+
+const featureItem: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
+}
+const featureIcon: Variants = {
+  hidden: { scale: 0.4, rotate: -25, opacity: 0 },
+  show: { scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 14, delay: 0.1 } },
+}
+
+/** Timeline whose line draws down as you scroll, lighting each dot as it passes. */
+function Timeline({ items }: { items: { date: string; title: string; text?: string }[] }) {
+  const ref = useRef<HTMLOListElement>(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.75', 'end 0.55'] })
+  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
+  return (
+    <ol ref={ref} className="relative ml-1.5">
+      <span aria-hidden className="absolute top-0 bottom-0 left-0 w-px bg-border" />
+      <motion.span
+        aria-hidden
+        style={reduce ? undefined : { scaleY }}
+        className="absolute top-0 bottom-0 left-0 w-px origin-top bg-brand"
+      />
+      {items.map((item, i) => (
+        <motion.li
+          key={i}
+          className="relative pb-8 pl-7 last:pb-0"
+          initial={reduce ? false : { opacity: 0, x: -12 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.8 }}
+          transition={{ duration: 0.7, ease: EASE_OUT }}
+        >
+          <motion.span
+            className="absolute top-1.5 -left-[5px] size-2.5 rounded-full border-2 border-background bg-brand"
+            initial={reduce ? false : { scale: 0 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 1 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 15, delay: 0.15 }}
+          />
+          <p className="font-mono text-xs text-muted-foreground">{item.date}</p>
+          <p className="mt-1 font-semibold">{item.title}</p>
+          {item.text && <p className="mt-1 text-pretty text-muted-foreground">{renderInline(item.text)}</p>}
+        </motion.li>
+      ))}
+    </ol>
+  )
+}
 
 const statCols: Record<number, string> = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' }
 
@@ -30,13 +82,15 @@ function Gallery({ images, columns = 3 }: { images: LightboxImage[]; columns?: 2
               columns === 2 && images.length % 2 === 1 && i === images.length - 1 && 'md:col-span-2',
             )}
           >
-            <img
-              src={img.src}
-              alt={img.alt}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/3] size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-            />
+            <ImageReveal delay={(i % (columns ?? 3)) * 0.12}>
+              <img
+                src={img.src}
+                alt={img.alt}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+              />
+            </ImageReveal>
           </button>
         ))}
       </div>
@@ -56,13 +110,15 @@ function SingleImage({ image, wide }: { image: LightboxImage; wide?: boolean }) 
         aria-label={`${t.game.openImage}: ${image.alt}`}
         className="group block w-full overflow-hidden rounded-2xl border bg-card"
       >
-        <img
-          src={image.src}
-          alt={image.alt}
-          loading="lazy"
-          decoding="async"
-          className={cn('w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]', wide && 'aspect-[2/1]')}
-        />
+        <ImageReveal>
+          <img
+            src={image.src}
+            alt={image.alt}
+            loading="lazy"
+            decoding="async"
+            className={cn('w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]', wide && 'aspect-[2/1]')}
+          />
+        </ImageReveal>
       </button>
       {image.caption && <figcaption className="mt-3 text-sm text-muted-foreground">{image.caption}</figcaption>}
       <Lightbox images={[image]} index={open ? 0 : null} onIndexChange={() => {}} onClose={() => setOpen(false)} />
@@ -77,7 +133,7 @@ function BlockView({ block }: { block: Block }): ReactNode {
 
   switch (block.type) {
     case 'heading':
-      return <h2 className="pt-6 font-display text-2xl font-bold tracking-tight text-balance md:text-3xl">{tx(block.text)}</h2>
+      return <SplitHeading text={tx(block.text)} className="pt-6 font-display text-2xl font-bold tracking-tight text-balance md:text-3xl" />
 
     case 'text':
       return (
@@ -114,19 +170,40 @@ function BlockView({ block }: { block: Block }): ReactNode {
 
     case 'features':
       return (
-        <div className="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-2">
+        <motion.div
+          className="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-2"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={{ show: { transition: { staggerChildren: 0.08 } } }}
+        >
           {block.items.map((item, i) => {
             const Icon = item.icon ? featureIcons[item.icon] : null
             const lastOdd = block.items.length % 2 === 1 && i === block.items.length - 1
             return (
-              <div key={i} className={cn('bg-card p-6 md:p-7', lastOdd && 'sm:col-span-2')}>
-                {Icon && <Icon weight="duotone" className="mb-4 size-8 text-brand-ink" />}
+              <motion.div
+                key={i}
+                variants={featureItem}
+                className={cn('group relative overflow-hidden bg-card p-6 md:p-7', lastOdd && 'sm:col-span-2')}
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+                />
+                {Icon && (
+                  <motion.span variants={featureIcon} className="mb-4 inline-block">
+                    <Icon
+                      weight="duotone"
+                      className="size-8 text-brand-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-6 group-hover:scale-110"
+                    />
+                  </motion.span>
+                )}
                 <h3 className="font-semibold">{tx(item.title)}</h3>
                 <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{renderInline(tx(item.text))}</p>
-              </div>
+              </motion.div>
             )
           })}
-        </div>
+        </motion.div>
       )
 
     case 'stats':
@@ -135,7 +212,9 @@ function BlockView({ block }: { block: Block }): ReactNode {
           {block.items.map((item, i) => (
             <div key={i} className="flex flex-col-reverse">
               <dt className="mt-2 text-sm text-muted-foreground">{tx(item.label)}</dt>
-              <dd className="font-display text-4xl font-bold tracking-tight text-brand-ink md:text-5xl">{item.value}</dd>
+              <dd className="font-display text-4xl font-bold tracking-tight text-brand-ink md:text-5xl">
+                <CountUp value={item.value} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -170,16 +249,9 @@ function BlockView({ block }: { block: Block }): ReactNode {
 
     case 'timeline':
       return (
-        <ol className="relative ml-1.5 border-l">
-          {block.items.map((item, i) => (
-            <li key={i} className="relative pb-8 pl-7 last:pb-0">
-              <span className="absolute top-1.5 -left-[5px] size-2.5 rounded-full border-2 border-background bg-brand" />
-              <p className="font-mono text-xs text-muted-foreground">{item.date}</p>
-              <p className="mt-1 font-semibold">{tx(item.title)}</p>
-              {item.text && <p className="mt-1 text-pretty text-muted-foreground">{renderInline(tx(item.text))}</p>}
-            </li>
-          ))}
-        </ol>
+        <Timeline
+          items={block.items.map((item) => ({ date: item.date, title: tx(item.title), text: item.text ? tx(item.text) : undefined }))}
+        />
       )
 
     case 'list':

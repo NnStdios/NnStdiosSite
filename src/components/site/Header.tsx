@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { List } from '@phosphor-icons/react'
 import { Wordmark } from '@/components/brand/Logo'
+import { useIntroDone } from '@/components/motion/Intro'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useI18n } from '@/i18n'
@@ -27,6 +28,8 @@ export function Header() {
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null)
+  const introDone = useIntroDone()
   useLenisLock(menuOpen)
 
   // Booleans only change at thresholds, so this does not re-render on every frame.
@@ -39,7 +42,7 @@ export function Header() {
   return (
     <motion.header
       initial={false}
-      animate={{ y: hidden && !menuOpen ? '-130%' : '0%' }}
+      animate={{ y: !introDone || (hidden && !menuOpen) ? '-130%' : '0%' }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6"
     >
@@ -59,13 +62,23 @@ export function Header() {
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex" onPointerLeave={() => setHoveredNav(null)}>
           {items.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-full px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+              onPointerEnter={() => setHoveredNav(item.to)}
+              onFocus={() => setHoveredNav(item.to)}
+              onBlur={() => setHoveredNav(null)}
+              className="relative isolate rounded-full px-4 py-2 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground focus-visible:text-foreground"
             >
+              {hoveredNav === item.to && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 -z-10 rounded-full bg-accent"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                />
+              )}
               {item.label}
             </Link>
           ))}

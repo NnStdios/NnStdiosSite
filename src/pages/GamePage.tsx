@@ -15,6 +15,9 @@ import { GameCard } from '@/components/game/GameCard'
 import { TrailerDialog } from '@/components/game/media'
 import { EASE_OUT, Reveal } from '@/components/motion/Reveal'
 import { Tilt } from '@/components/motion/Tilt'
+import { ImageReveal } from '@/components/motion/ImageReveal'
+import { Magnetic } from '@/components/motion/Magnetic'
+import { SplitHeading } from '@/components/motion/SplitHeading'
 import { MemberDialog } from '@/components/team/MemberDialog'
 import { useI18n } from '@/i18n'
 import { accentVars } from '@/lib/color'
@@ -70,7 +73,13 @@ function GameHero({ game }: { game: GameEntry }) {
                 <img src={game.logo} alt={game.title} className="max-h-36 w-auto" />
               </h1>
             ) : (
-              <h1 className="mt-6 font-display text-5xl font-bold tracking-tight md:text-7xl">{game.title}</h1>
+              <SplitHeading
+                as="h1"
+                immediate
+                delay={0.15}
+                text={game.title}
+                className="mt-6 font-display text-5xl font-bold tracking-tight md:text-7xl"
+              />
             )}
           </motion.div>
           <motion.p {...enter(0.24)} className="mt-5 max-w-xl text-pretty text-lg text-foreground/80 md:text-xl">
@@ -79,12 +88,13 @@ function GameHero({ game }: { game: GameEntry }) {
           {(game.links?.length || game.trailer) && (
             <motion.div {...enter(0.32)} className="mt-9 flex flex-wrap gap-3">
               {game.links?.map((link, i) => (
-                <LinkButton
-                  key={link.url}
-                  link={link}
-                  variant={i === 0 ? 'default' : 'outline'}
-                  className={i > 0 ? 'bg-background/40 backdrop-blur-sm' : undefined}
-                />
+                <Magnetic key={link.url}>
+                  <LinkButton
+                    link={link}
+                    variant={i === 0 ? 'default' : 'outline'}
+                    className={i > 0 ? 'bg-background/40 backdrop-blur-sm' : undefined}
+                  />
+                </Magnetic>
               ))}
               {game.trailer && (
                 <>
@@ -118,7 +128,9 @@ function GameHero({ game }: { game: GameEntry }) {
         >
           <Tilt className="rounded-2xl" max={4}>
             <div className="aspect-[16/11] overflow-hidden rounded-2xl border shadow-2xl shadow-black/30">
-              <Cover src={game.cover} title={game.title} accent={game.accent} priority />
+              <ImageReveal immediate delay={0.2}>
+                <Cover src={game.cover} title={game.title} accent={game.accent} priority />
+              </ImageReveal>
             </div>
           </Tilt>
         </motion.div>
@@ -217,7 +229,7 @@ export default function GamePage() {
       {others.length > 0 && (
         <section className="border-t py-20 md:py-28">
           <div className="mx-auto max-w-7xl px-4 md:px-8">
-            <h2 className="font-display text-2xl font-bold tracking-tight md:text-4xl">{t.game.more}</h2>
+            <SplitHeading text={t.game.more} className="font-display text-2xl font-bold tracking-tight md:text-4xl" />
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               {others.map((g) => (
                 <Reveal key={g.slug} className={others.length === 1 ? 'md:col-span-2' : undefined}>

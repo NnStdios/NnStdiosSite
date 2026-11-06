@@ -4,6 +4,8 @@ import { ReactLenis, useLenis } from 'lenis/react'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
+import { RouteCurtain, ScrollProgress } from '@/components/site/PageFx'
+import { IntroProvider } from '@/components/motion/Intro'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/lib/theme'
 import { scrollToId, scrollToTop } from '@/lib/scroll'
@@ -100,14 +102,18 @@ export default function App() {
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
             <SmoothScroll>
-              <ScrollManager />
-              <div className="grain flex min-h-[100dvh] flex-col">
-                <Header />
-                <main id="main" className="flex-1">
-                  <AppRoutes />
-                </main>
-                <Footer />
-              </div>
+              <IntroProvider>
+                <ScrollManager />
+                <ScrollProgress />
+                <RouteCurtain />
+                <div className="grain flex min-h-[100dvh] flex-col">
+                  <Header />
+                  <main id="main" className="flex-1">
+                    <AppRoutes />
+                  </main>
+                  <Footer />
+                </div>
+              </IntroProvider>
             </SmoothScroll>
           </BrowserRouter>
         </MotionConfig>

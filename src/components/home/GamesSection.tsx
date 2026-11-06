@@ -10,6 +10,9 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { GameCard } from '@/components/game/GameCard'
 import { Reveal } from '@/components/motion/Reveal'
 import { Tilt } from '@/components/motion/Tilt'
+import { ImageReveal } from '@/components/motion/ImageReveal'
+import { Magnetic } from '@/components/motion/Magnetic'
+import { SplitHeading } from '@/components/motion/SplitHeading'
 import { useI18n } from '@/i18n'
 
 function FeaturedGame({ game }: { game: GameEntry }) {
@@ -30,30 +33,34 @@ function FeaturedGame({ game }: { game: GameEntry }) {
             className="group block aspect-[16/11] overflow-hidden rounded-2xl border bg-card"
             aria-label={game.title}
           >
-            <motion.div style={reduce ? undefined : { y: imageY, scale: 1.14 }} className="size-full">
-              <Cover
-                src={game.cover}
-                title={game.title}
-                accent={game.accent}
-                className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-              />
-            </motion.div>
+            <ImageReveal>
+              <motion.div style={reduce ? undefined : { y: imageY, scale: 1.14 }} className="size-full">
+                <Cover
+                  src={game.cover}
+                  title={game.title}
+                  accent={game.accent}
+                  className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                />
+              </motion.div>
+            </ImageReveal>
           </Link>
         </Tilt>
       </Reveal>
 
       <Reveal className="lg:col-span-5" delay={0.1}>
         <StatusBadge status={game.status} />
-        <h3 className="mt-5 font-display text-4xl font-bold tracking-tight md:text-6xl">{game.title}</h3>
+        <SplitHeading as="h3" text={game.title} delay={0.15} className="mt-5 font-display text-4xl font-bold tracking-tight md:text-6xl" />
         <p className="mt-4 text-pretty text-lg text-foreground/85 md:text-xl">{tx(game.tagline)}</p>
         <p className="mt-4 max-w-[60ch] text-pretty text-muted-foreground">{tx(game.description)}</p>
         {meta.length > 0 && <p className="mt-6 font-mono text-xs text-muted-foreground uppercase">{meta.join(' / ')}</p>}
-        <Button asChild size="lg" className="mt-8">
-          <Link to={`/games/${game.slug}`}>
-            {t.games.open}
-            <ArrowRight weight="bold" />
-          </Link>
-        </Button>
+        <Magnetic className="mt-8">
+          <Button asChild size="lg" className="group">
+            <Link to={`/games/${game.slug}`}>
+              {t.games.open}
+              <ArrowRight weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </Button>
+        </Magnetic>
       </Reveal>
     </div>
   )
@@ -67,9 +74,7 @@ export function GamesSection() {
   return (
     <section id="games" className="relative scroll-mt-20 py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <Reveal>
-          <h2 className="max-w-3xl font-display text-3xl font-bold tracking-tight text-balance md:text-5xl">{t.games.title}</h2>
-        </Reveal>
+        <SplitHeading text={t.games.title} className="max-w-3xl font-display text-3xl font-bold tracking-tight text-balance md:text-5xl" />
 
         {games.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-dashed p-10 text-center text-muted-foreground">{t.games.empty}</p>

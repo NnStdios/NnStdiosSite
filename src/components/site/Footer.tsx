@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useLenis } from 'lenis/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { ArrowUp } from '@phosphor-icons/react'
 import { site } from '@/content'
 import { Wordmark } from '@/components/brand/Logo'
@@ -7,12 +8,14 @@ import { Button } from '@/components/ui/button'
 import { linkHref, linkIcon, linkLabel } from '@/components/common/icons'
 import { useI18n } from '@/i18n'
 import { scrollToTop } from '@/lib/scroll'
+import { EASE_OUT } from '@/components/motion/Reveal'
 import { LanguageSwitcher, ThemeToggle } from './Controls'
 import { useNavItems } from './Header'
 
 export function Footer() {
   const { t, tx } = useI18n()
   const lenis = useLenis()
+  const reduce = useReducedMotion()
   const items = useNavItems()
   const year = new Date().getFullYear()
 
@@ -61,9 +64,29 @@ export function Footer() {
           </Button>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl px-4 pb-10 text-xs text-muted-foreground md:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-6 text-xs text-muted-foreground md:px-8">
         © {year} {site.fullName}. {t.ui.rights}
       </div>
+
+      {/* Giant wordmark that rises letter by letter at the very bottom */}
+      <motion.div
+        aria-hidden
+        className="mx-auto flex max-w-7xl justify-between overflow-hidden px-4 font-display text-[14.5vw] leading-[0.8] font-bold tracking-tighter text-foreground/[0.06] select-none md:px-8 xl:text-[11.5rem]"
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, amount: 0.4 }}
+        variants={{ show: { transition: { staggerChildren: 0.05 } } }}
+      >
+        {site.name.split('').map((letter, i) => (
+          <motion.span
+            key={i}
+            className="inline-block pb-[0.06em]"
+            variants={reduce ? undefined : { hidden: { y: '100%' }, show: { y: '0%', transition: { duration: 1.1, ease: EASE_OUT } } }}
+          >
+            {letter}
+          </motion.span>
+        ))}
+      </motion.div>
     </footer>
   )
 }

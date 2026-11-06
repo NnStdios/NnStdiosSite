@@ -4,6 +4,7 @@ import type { GameEntry } from '@/content/types'
 import { Cover } from '@/components/common/Cover'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Tilt } from '@/components/motion/Tilt'
+import { ImageReveal } from '@/components/motion/ImageReveal'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
@@ -20,12 +21,14 @@ export function GameCard({ game, wide, className }: { game: GameEntry; wide?: bo
         )}
       >
         <div className={cn('relative aspect-[16/10] overflow-hidden', wide && 'md:order-2 md:col-span-7 md:aspect-auto md:min-h-80')}>
-          <Cover
-            src={game.cover}
-            title={game.title}
-            accent={game.accent}
-            className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-          />
+          <ImageReveal className="absolute inset-0">
+            <Cover
+              src={game.cover}
+              title={game.title}
+              accent={game.accent}
+              className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            />
+          </ImageReveal>
         </div>
         <div className={cn('flex flex-1 flex-col gap-3 p-6 md:p-7', wide && 'md:col-span-5 md:justify-center md:p-10')}>
           <StatusBadge status={game.status} className="self-start" />

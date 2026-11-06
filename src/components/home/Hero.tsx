@@ -6,6 +6,8 @@ import { site } from '@/content'
 import { Button } from '@/components/ui/button'
 import { NnMark } from '@/components/brand/Logo'
 import { EASE_OUT } from '@/components/motion/Reveal'
+import { useIntroDone } from '@/components/motion/Intro'
+import { Magnetic } from '@/components/motion/Magnetic'
 import type { PointerState } from '@/components/three/HeroScene'
 import { useI18n } from '@/i18n'
 import { useTheme } from '@/lib/theme'
@@ -24,7 +26,7 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   }
 }
 
-function HeadlineWords({ text }: { text: string }) {
+function HeadlineWords({ text, play }: { text: string; play: boolean }) {
   const reduce = useReducedMotion()
   // Each sentence gets its own line. The last line takes the accent color.
   const lines = text.split(/(?<=[.!?])\s+/)
@@ -38,10 +40,10 @@ function HeadlineWords({ text }: { text: string }) {
             return (
               <span key={wi} className="inline-block overflow-hidden pb-[0.1em] align-top">
                 <motion.span
-                  className="inline-block"
-                  initial={reduce ? false : { y: '105%' }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 1, delay, ease: EASE_OUT }}
+                  className="inline-block origin-bottom-left"
+                  initial={reduce ? false : { y: '110%', rotate: 6 }}
+                  animate={play ? { y: '0%', rotate: 0 } : undefined}
+                  transition={{ duration: 1.1, delay, ease: EASE_OUT }}
                 >
                   {word}
                   {wi < line.split(' ').length - 1 ? ' ' : ''}
@@ -60,6 +62,7 @@ export function Hero() {
   const { t, tx } = useI18n()
   const { theme } = useTheme()
   const reduce = useReducedMotion() ?? false
+  const introDone = useIntroDone()
   const inView = useInView(ref)
   const [ready, setReady] = useState(false)
   const [colors, setColors] = useState({ accent: site.accent, background: '#0e1014' })
@@ -119,12 +122,12 @@ export function Hero() {
       <div className="mx-auto flex min-h-[100dvh] max-w-7xl items-end px-4 pt-28 pb-14 md:items-center md:px-8 md:pt-24 md:pb-24">
         <motion.div style={reduce ? undefined : { y: contentY, opacity: contentOpacity }} className="max-w-2xl">
           <h1 className="font-display text-[2.5rem] leading-[1.04] font-bold tracking-tight sm:text-6xl lg:text-7xl">
-            <HeadlineWords text={tx(site.hero.title)} />
+            <HeadlineWords text={tx(site.hero.title)} play={introDone} />
           </h1>
           <motion.p
             key={tx(site.hero.text)}
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reduce ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+            animate={introDone ? { opacity: 1, y: 0, filter: 'blur(0px)' } : undefined}
             transition={{ duration: 0.9, delay: 0.65, ease: EASE_OUT }}
             className="mt-6 max-w-md text-pretty text-base text-muted-foreground sm:text-lg"
           >
@@ -132,19 +135,23 @@ export function Hero() {
           </motion.p>
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.9, delay: 0.8, ease: EASE_OUT }}
             className="mt-9 flex flex-wrap gap-3"
           >
-            <Button asChild size="lg">
-              <Link to="/#games">
-                {t.hero.primary}
-                <ArrowDown weight="bold" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="bg-background/40 backdrop-blur-sm">
-              <Link to="/#team">{t.hero.secondary}</Link>
-            </Button>
+            <Magnetic>
+              <Button asChild size="lg" className="group">
+                <Link to="/#games">
+                  {t.hero.primary}
+                  <ArrowDown weight="bold" className="transition-transform duration-300 group-hover:translate-y-0.5" />
+                </Link>
+              </Button>
+            </Magnetic>
+            <Magnetic>
+              <Button asChild size="lg" variant="outline" className="bg-background/40 backdrop-blur-sm">
+                <Link to="/#team">{t.hero.secondary}</Link>
+              </Button>
+            </Magnetic>
           </motion.div>
         </motion.div>
       </div>

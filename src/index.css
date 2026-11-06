@@ -17,9 +17,9 @@
 */
 
 :root {
-  --brand: oklch(0.72 0.185 45);
+  --brand: oklch(0.75 0.14 233);
   --brand-foreground: oklch(0.2 0.03 45);
-  --brand-ink: color-mix(in oklab, var(--brand) 70%, black);
+  --brand-ink: color-mix(in oklab, var(--brand) 62%, black);
 
   --radius: 1rem;
 
@@ -143,7 +143,7 @@
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
   --ring: var(--brand);
-  --brand-ink: color-mix(in oklab, var(--brand) 70%, black);
+  --brand-ink: color-mix(in oklab, var(--brand) 62%, black);
 }
 .dark .accent-scope,
 .dark.accent-scope {

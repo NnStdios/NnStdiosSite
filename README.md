@@ -11,7 +11,15 @@ npm run build      # proverava tipove i pravi dist/
 npm run preview    # pregled build-a
 ```
 
-Sadržaj foldera `dist/` se kači na bilo koji statički hosting. Build pravi i `dist/games/<igra>/index.html` i `dist/404.html`, tako da direktni linkovi kao `nnstdios.com/games/katana` rade bez posebnih rewrite pravila.
+## Deploy (podman)
+
+```bash
+podman compose down && podman compose up -d --build
+```
+
+Kontejner bilda sajt i poslužuje ga malim Node serverom (`server.js`, bez zavisnosti) na portu `3004` na hostu. Reverse proxy za nnstdios.com treba da pokazuje na `localhost:3004` (port se menja u `compose.yaml`). Healthcheck je na `/healthz`.
+
+Može i bez kontejnera: sadržaj `dist/` radi na bilo kom statičkom hostingu, jer build pravi i `dist/games/<igra>/index.html` i `dist/404.html`.
 
 ## Gde se šta menja
 

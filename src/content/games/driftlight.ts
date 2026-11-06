@@ -38,8 +38,8 @@ export default defineGame({
   // Optional logo image shown over the cover on the game page.
   // logo: '/games/driftlight/logo.png',
 
-  // The whole game page takes on this color.
-  accent: '#38c6b4',
+  // The whole game page takes on this color (red like a lighthouse stripe).
+  accent: '#ff6b5e',
 
   featured: false,
   hidden: false,

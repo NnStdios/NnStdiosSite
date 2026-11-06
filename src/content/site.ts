@@ -10,7 +10,7 @@ export const site = defineSite({
   url: 'https://nnstdios.com',
 
   // Main accent color for the whole site. Change this one value to re-theme.
-  accent: '#ff6a2b',
+  accent: '#3db5f5',
 
   hero: {
     title: {
