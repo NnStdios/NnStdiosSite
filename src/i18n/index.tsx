@@ -3,17 +3,19 @@ import { LANGS, type Lang, type Text } from '@/content/types'
 import en, { type Dictionary } from './locales/en'
 import sr from './locales/sr'
 import ru from './locales/ru'
+import pl from './locales/pl'
 
-const dictionaries: Record<Lang, Dictionary> = { en, sr, ru }
+const dictionaries: Record<Lang, Dictionary> = { en, sr, ru, pl }
 
 export const LANGUAGE_NAMES: Record<Lang, string> = {
   sr: 'Srpski',
   en: 'English',
+  pl: 'Polski',
   ru: 'Русский',
 }
 
 /** Value for <html lang>. Serbian content is written in Latin script. */
-export const HTML_LANG: Record<Lang, string> = { sr: 'sr-Latn', en: 'en', ru: 'ru' }
+export const HTML_LANG: Record<Lang, string> = { sr: 'sr-Latn', en: 'en', pl: 'pl', ru: 'ru' }
 
 const STORAGE_KEY = 'nn-lang'
 
@@ -21,14 +23,14 @@ const isLang = (value: string): value is Lang => (LANGS as readonly string[]).in
 
 /** Line break rules: keeps one-letter words with the next word, and "3D-" with what follows it. */
 function tidyBreaks(text: string): string {
-  return text.replace(/(?<![\p{L}\p{N}])([iuoskaIUOSKA]|[а-яёА-ЯЁ]) (?=\S)/gu, '$1 ').replace(/([23]D|UV)-(?=[а-яё])/g, '$1-⁠')
+  return text.replace(/(?<![\p{L}\p{N}])([iuoskawzIUOSKAWZ]|[а-яёА-ЯЁ]) (?=\S)/gu, '$1\u00a0').replace(/([23]D|UV)-(?=[а-яё])/g, '$1-\u2060')
 }
 
 /** Picks the right language from a translatable text value. */
 export function resolveText(text: Text | undefined, lang: Lang): string {
   if (text == null) return ''
   if (typeof text === 'string') return text
-  const value = text[lang] ?? text.en ?? text.sr ?? text.ru ?? ''
+  const value = text[lang] ?? text.en ?? text.sr ?? text.ru ?? text.pl ?? ''
   return lang === 'en' ? value : tidyBreaks(value)
 }
 
@@ -46,6 +48,7 @@ function detectLanguage(): Lang {
     const base = tag.toLowerCase().split('-')[0]
     if (['sr', 'hr', 'bs', 'sh', 'cnr'].includes(base)) return 'sr'
     if (['ru', 'be', 'kk'].includes(base)) return 'ru'
+    if (['pl', 'szl', 'csb'].includes(base)) return 'pl'
     if (base === 'en') return 'en'
   }
   return 'en'

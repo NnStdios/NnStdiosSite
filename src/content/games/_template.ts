@@ -13,11 +13,12 @@ import { defineGame } from '../types'
  */
 export default defineGame({
   title: 'New game',
-  tagline: { en: 'One short line about the game.', sr: 'Jedna kratka rečenica o igri.', ru: 'Одна короткая фраза об игре.' },
+  tagline: { en: 'One short line about the game.', sr: 'Jedna kratka rečenica o igri.', ru: 'Одна короткая фраза об игре.', pl: 'Jedno krótkie zdanie o grze.' },
   description: {
     en: 'A short paragraph for the top of the page.',
     sr: 'Kratak pasus za vrh stranice.',
     ru: 'Короткий абзац в начале страницы.',
+    pl: 'Krótki akapit na początek strony.',
   },
   status: 'prototype',
   engine: 'Unity',

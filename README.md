@@ -1,6 +1,6 @@
 # NnStdios sajt
 
-Sajt za [nnstdios.com](https://nnstdios.com). React + Vite + Tailwind v4 + shadcn/ui, sa Motion animacijama, Lenis smooth scroll-om (samo na računaru, telefoni skroluju sami) i 3D hero scenom u React Three Fiber-u. Sajt je na srpskom, engleskom i ruskom.
+Sajt za [nnstdios.com](https://nnstdios.com). React + Vite + Tailwind v4 + shadcn/ui, sa Motion animacijama, Lenis smooth scroll-om (samo na računaru, telefoni skroluju sami) i 3D hero scenom u React Three Fiber-u. Sajt je na srpskom, engleskom, poljskom i ruskom.
 
 ## Pokretanje
 
@@ -32,17 +32,17 @@ Sav sadržaj je u `src/content`. Editor sam dopunjuje polja i javlja grešku ako
 | `src/content/site.ts` | Naslov i tekst na vrhu, "o nama", linkovi, podržavaoci, raniji radovi, glavna boja sajta (`accent`) |
 | `src/content/team.ts` | Članovi tima |
 | `src/content/games/*.ts` | Jedna igra = jedan fajl. Ime fajla je URL (`katana.ts` je `/games/katana`) |
-| `src/i18n/locales/*.ts` | Tekst interfejsa (dugmad, naslovi sekcija) na sva tri jezika |
+| `src/i18n/locales/*.ts` | Tekst interfejsa (dugmad, naslovi sekcija) na sva četiri jezika |
 
 ### Prevodi
 
 Svako tekstualno polje može biti običan string (isti na svim jezicima) ili objekat:
 
 ```ts
-tagline: { sr: 'Zdravo', en: 'Hello', ru: 'Привет' }
+tagline: { sr: 'Zdravo', en: 'Hello', ru: 'Привет', pl: 'Cześć' }
 ```
 
-Ako neki jezik fali, koristi se engleski, pa srpski, pa ruski.
+Ako neki jezik fali, koristi se engleski, pa srpski, ruski i poljski.
 
 ### Nova igra
 

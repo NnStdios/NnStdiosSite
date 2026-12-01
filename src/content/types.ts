@@ -12,16 +12,16 @@
 import type { ImageSource } from '@/lib/image'
 export type { ImageSource }
 
-export const LANGS = ['sr', 'en', 'ru'] as const
+export const LANGS = ['sr', 'en', 'pl', 'ru'] as const
 export type Lang = (typeof LANGS)[number]
 
 /**
  * Text that can be translated.
  *
  *   'Same text in every language'
- *   { en: 'Hello', sr: 'Zdravo', ru: 'Привет' }
+ *   { en: 'Hello', sr: 'Zdravo', ru: 'Привет', pl: 'Cześć' }
  *
- * Missing languages fall back to English, then Serbian, then Russian.
+ * Missing languages fall back to English, then Serbian, Russian and Polish.
  */
 export type Text = string | Partial<Record<Lang, string>>
 

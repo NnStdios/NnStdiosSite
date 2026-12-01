@@ -2,7 +2,7 @@
  * Interface text (buttons, labels, headings).
  * Studio and game content lives in src/content instead.
  *
- * This English file is the reference: sr.ts and ru.ts must have the same keys,
+ * This English file is the reference: sr.ts, ru.ts and pl.ts must have the same keys,
  * and TypeScript will point out anything missing.
  */
 const en = {
@@ -23,7 +23,7 @@ const en = {
     footer: 'Footer navigation',
   },
   hero: {
-    primary: 'See our games',
+    primary: 'Our games',
     secondary: 'Meet the team',
   },
   games: {

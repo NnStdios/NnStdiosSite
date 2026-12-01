@@ -18,7 +18,7 @@ const sr: Dictionary = {
     footer: 'Navigacija u podnožju',
   },
   hero: {
-    primary: 'Pogledaj naše igre',
+    primary: 'Naše igre',
     secondary: 'Upoznaj tim',
   },
   games: {
