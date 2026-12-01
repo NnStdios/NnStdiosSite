@@ -14,14 +14,20 @@ import { readCssColor } from '@/lib/color'
 
 const HeroScene = lazy(() => import('@/components/three/HeroScene'))
 
-/** Falls back to the flat logo if WebGL is not available. */
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+/** Times to bring the 3D scene back before settling for the flat logo. */
+const MAX_RETRIES = 5
+
+/** Catches a scene that cannot start, for example when WebGL is not available. */
+class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
+  componentDidCatch() {
+    this.props.onError()
+  }
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children
+    return this.state.failed ? null : this.props.children
   }
 }
 
@@ -64,6 +70,9 @@ export function Hero() {
   const introDone = useIntroDone()
   const inView = useInView(ref)
   const [ready, setReady] = useState(false)
+  const [broken, setBroken] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const retry = useRef({ count: 0, last: 0, timer: 0 })
   const [colors, setColors] = useState({ accent: site.accent, background: '#0e1014' })
   const pointer = useRef<PointerState>({ x: 0, y: 0, active: false, taps: [] })
 
@@ -123,6 +132,35 @@ export function Hero() {
     }
   }, [])
 
+  // A lost or failed scene is mounted again after a pause that grows each time.
+  // The flat logo stands in for it until the 3D one is back.
+  const onSceneFailed = () => {
+    const r = retry.current
+    const now = performance.now()
+    if (now - r.last > 60_000) r.count = 0
+    r.last = now
+    setReady(false)
+    setBroken(true)
+    window.clearTimeout(r.timer)
+    if (r.count < MAX_RETRIES) r.timer = window.setTimeout(() => setAttempt((a) => a + 1), 800 * 2 ** r.count++)
+  }
+  useEffect(() => {
+    const r = retry.current
+    return () => window.clearTimeout(r.timer)
+  }, [])
+  // Coming back to the tab (after sleep, for example) is a good moment for another try.
+  useEffect(() => {
+    if (!broken || ready) return
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      window.clearTimeout(retry.current.timer)
+      retry.current.count = 0
+      setAttempt((a) => a + 1)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [broken, ready])
+
   const fallback = (
     <div className="absolute inset-0 flex items-start justify-center pt-28 md:items-center md:justify-end md:pt-0 md:pr-[8%]">
       <NnMark className="w-48 text-slate-mark md:w-[34rem]" />
@@ -132,8 +170,9 @@ export function Hero() {
   return (
     <section ref={ref} id="top" className="relative isolate min-h-[100svh] overflow-hidden">
       <motion.div style={{ opacity: sceneOpacity }} className="absolute inset-0 -z-10">
+        {broken && !ready && fallback}
         <div className={`absolute inset-0 transition-opacity duration-[1400ms] ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <SceneBoundary fallback={fallback}>
+          <SceneBoundary key={attempt} onError={onSceneFailed}>
             <Suspense fallback={null}>
               <HeroScene
                 accent={colors.accent}
@@ -144,6 +183,7 @@ export function Hero() {
                 reduced={reduce}
                 paused={!inView}
                 onReady={() => setReady(true)}
+                onLost={onSceneFailed}
               />
             </Suspense>
           </SceneBoundary>

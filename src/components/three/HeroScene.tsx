@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { MotionValue } from 'motion/react'
 import { NN_HEIGHT, NN_POINTS, NN_WIDTH } from '@/components/brand/nn-mark'
@@ -24,6 +24,8 @@ export interface HeroSceneProps {
   reduced: boolean
   paused: boolean
   onReady?: () => void
+  /** The GPU dropped the scene (driver reset, sleep, too many 3D tabs). It has to be mounted again. */
+  onLost?: () => void
 }
 
 /** Shared between the logo, its orbit and the field. */
@@ -143,7 +145,7 @@ function seeded(seed: number) {
 }
 
 export default function HeroScene(props: HeroSceneProps) {
-  const { reduced, paused, onReady } = props
+  const { reduced, paused, onReady, onLost } = props
   return (
     <Canvas
       flat
@@ -160,8 +162,24 @@ export default function HeroScene(props: HeroSceneProps) {
       aria-hidden
     >
       <Scene {...props} />
+      <LossGuard onLost={onLost} />
     </Canvas>
   )
+}
+
+function LossGuard({ onLost }: { onLost?: () => void }) {
+  const gl = useThree((s) => s.gl)
+  const latest = useRef(onLost)
+  latest.current = onLost
+  useEffect(() => {
+    const canvas = gl.domElement
+    const lost = () => latest.current?.()
+    // It may already be gone before this listener is attached.
+    if (gl.getContext().isContextLost()) lost()
+    canvas.addEventListener('webglcontextlost', lost)
+    return () => canvas.removeEventListener('webglcontextlost', lost)
+  }, [gl])
+  return null
 }
 
 function Scene({ accent, background, dark, progress, pointer, reduced }: HeroSceneProps) {
