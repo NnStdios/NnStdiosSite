@@ -7,7 +7,7 @@ import { defineGame } from '../types'
  * Copy what you need into your own game files, then delete this file
  * (or set `hidden: true` to keep it around without showing it).
  *
- * The photos below are placeholders from picsum.photos. Replace them with
+ * The photos below are placeholders (from picsum.photos). Replace them with
  * real screenshots in /public/games/driftlight/.
  */
 export default defineGame({
@@ -33,12 +33,12 @@ export default defineGame({
 
   // No `cover` here on purpose: the site draws a styled cover from the title
   // and accent color. Add one like this when you have art:
-  // cover: '/games/driftlight/cover.webp',
-  // JPEG XL works too, on its own or with a fallback for older browsers:
+  // cover: '/games/driftlight/cover.jxl',
+  // JPEG XL works everywhere on its own. A list adds a fallback that loads faster in older browsers:
   // cover: ['/games/driftlight/cover.jxl', '/games/driftlight/cover.webp'],
 
   // Optional logo image shown over the cover on the game page.
-  // logo: '/games/driftlight/logo.png',
+  // logo: '/games/driftlight/logo.jxl',
 
   // The whole game page takes on this color (red like a lighthouse stripe).
   accent: '#ff6b5e',
@@ -97,7 +97,7 @@ export default defineGame({
     // A full-width image with a caption.
     {
       type: 'image',
-      src: 'https://picsum.photos/id/1015/1800/900',
+      src: '/games/driftlight/placeholder-1015.jxl',
       alt: { en: 'Placeholder landscape', sr: 'Privremena slika pejzaža', ru: 'Временное изображение пейзажа' },
       caption: {
         en: 'Placeholder image. Replace with a screenshot.',
@@ -169,9 +169,9 @@ export default defineGame({
       type: 'gallery',
       columns: 3,
       images: [
-        { src: 'https://picsum.photos/id/1036/1200/800', alt: 'Placeholder' },
-        { src: 'https://picsum.photos/id/1039/1200/800', alt: 'Placeholder' },
-        { src: 'https://picsum.photos/id/1018/1200/800', alt: 'Placeholder' },
+        { src: '/games/driftlight/placeholder-1036.jxl', alt: 'Placeholder' },
+        { src: '/games/driftlight/placeholder-1039.jxl', alt: 'Placeholder' },
+        { src: '/games/driftlight/placeholder-1018.jxl', alt: 'Placeholder' },
       ],
     },
 

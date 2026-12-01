@@ -48,7 +48,7 @@ Ako neki jezik fali, koristi se engleski, pa srpski, pa ruski.
 
 1. Kopiraj `src/content/games/_template.ts` u npr. `portal-shift.ts`.
 2. Popuni polja. Sve opcije (galerija, video, statistike, timeline, citati...) su objašnjene u `driftlight.ts`.
-3. Slike stavi u `public/games/portal-shift/` i koristi ih kao `'/games/portal-shift/cover.webp'`.
+3. Slike stavi u `public/games/portal-shift/` i koristi ih kao `'/games/portal-shift/cover.jxl'`.
 4. Igra bez slike dobija generisan cover od naslova i boje (`accent`).
 
 ### Slike i JPEG XL
@@ -60,13 +60,15 @@ cover: '/games/katana/cover.jxl'
 cover: ['/games/katana/cover.jxl', '/games/katana/cover.webp']
 ```
 
-`.jxl` radi u svakom browseru. Ako browser ne zna JPEG XL, uzima sledeći fajl iz liste, a ako ga nema, slika se dekodira u pozadini (jxl-oxide, učitava se samo tada). JXL se pravi sa `cjxl slika.png slika.jxl -d 1`.
+`.jxl` radi u svakom browseru. Ako browser ne zna JPEG XL, uzima sledeći fajl iz liste, a ako ga nema, slika se dekodira u pozadini (jxl-oxide, učitava se samo tada). Animirani `.jxl` isto radi: prvo se vidi prvi frejm, pa krene animacija. JXL se pravi sa `cjxl slika.png slika.jxl -d 1` (prima i APNG i GIF). Za avatare je 384×384 dovoljno.
+
+Sve slike na sajtu su JXL. Izuzetak je `public/brand/nn-512.png` (ikonica za telefon i slika za Discord i društvene mreže, oni ne čitaju JXL) i vektorski `favicon.svg`.
 
 Svaka igra može da ima svoju boju (`accent: '#38c6b4'`) i cela njena stranica se tako oboji. `hidden: true` sakriva igru bez brisanja fajla, a `featured: true` je stavlja kao veliku karticu na početnoj.
 
 ### Član tima
 
-U `team.ts` dodaj objekat sa `id`, `name`, `role`, `bio`. Ako `id` dodaš u `team: [...]` neke igre, ta igra se automatski pojavljuje na kartici člana. Za `avatar` je najbolje staviti lokalnu sliku (`/team/ime.webp` u `public/team/`), jer se Discord linkovi pokvare kad neko promeni sliku.
+U `team.ts` dodaj objekat sa `id`, `name`, `role`, `bio`. Ako `id` dodaš u `team: [...]` neke igre, ta igra se automatski pojavljuje na kartici člana. Za `avatar` je najbolje staviti lokalnu sliku (`/team/ime.jxl` u `public/team/`), jer se Discord linkovi pokvare kad neko promeni sliku.
 
 ## Struktura
 

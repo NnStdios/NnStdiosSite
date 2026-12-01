@@ -15,7 +15,7 @@ export default defineGame({
   },
   status: 'in-development',
   // JPEG XL first, WebP for browsers that cannot show it.
-  cover: ['/games/katana/cover.jxl', '/games/katana/cover.webp'],
+  cover: '/games/katana/cover.jxl',
   accent: '#f5b301',
   featured: true,
   order: 1,

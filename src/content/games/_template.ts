@@ -6,7 +6,7 @@ import { defineGame } from '../types'
  * 1. Copy this file and rename it, e.g. games/portal-shift.ts
  *    (the file name becomes the URL: /games/portal-shift).
  * 2. Fill in the fields. Your editor autocompletes the rest.
- * 3. Put images in /public/games/portal-shift/ and use '/games/portal-shift/cover.webp'.
+ * 3. Put images in /public/games/portal-shift/ and use '/games/portal-shift/cover.jxl'.
  *
  * Files starting with "_" are ignored by the site.
  * For every available option, see games/driftlight.ts.

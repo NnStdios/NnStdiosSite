@@ -6,7 +6,7 @@ import { defineTeam } from './types'
  * - `id` is used in a game's `team: [...]` list. The member card then shows
  *   that game automatically, so you never list projects twice.
  * - `avatar` can be any image URL or a file in /public/team/ (for example
- *   '/team/darko.webp'). If it is missing or fails to load, initials are shown.
+ *   '/team/eldrejko.jxl'). If it is missing or fails to load, initials are shown.
  *   Discord avatar links break whenever someone changes their picture, so a
  *   local file is the safer choice.
  */
@@ -19,7 +19,7 @@ export const team = defineTeam([
       sr: 'Osnivač i glavni developer',
       ru: 'Основатель и ведущий разработчик',
     },
-    avatar: 'https://cdn.discordapp.com/avatars/576156118519119894/3c0ef3df49323117bff784525db29ec2.webp?size=1024&animated=true',
+    avatar: '/team/nnra6864.jxl',
     bio: {
       en: 'Started NnStdios and leads development. A Unity developer with 6+ years of experience who writes most of our gameplay code and systems in C#. Outside Unity, also writes Zig and models in Blender.',
       sr: 'Pokrenuo je NnStdios i vodi razvoj. Unity developer sa 6+ godina iskustva, piše najveći deo našeg gameplay koda i sistema u C#-u. Van Unity-ja radi i u Zig-u i modeluje u Blender-u.',
@@ -39,8 +39,7 @@ export const team = defineTeam([
       sr: 'Blender artist i suosnivač',
       ru: 'Blender-художник и сооснователь',
     },
-    // Old Discord avatar link no longer works. Add a new image here.
-    avatar: "https://cdn.discordapp.com/avatars/171604199300268032/a_49ad1220540b55ccc1e1da0cec20fb7d.webp?size=1024&animated=true",
+    avatar: '/team/eldrejko.jxl',
     bio: {
       en: 'Our Blender artist. Models the characters, props and environments in our games, with clean topology and careful UV maps so every asset is ready for texturing.',
       sr: 'Naš Blender artist. Modeluje likove, propove i okruženja u našim igrama, sa čistom topologijom i pažljivo urađenim UV mapama, tako da je svaki model spreman za teksturisanje.',

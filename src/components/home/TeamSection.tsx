@@ -1,5 +1,5 @@
-import { useState, type PointerEvent } from 'react'
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { team } from '@/content'
 import type { Member } from '@/content/types'
@@ -8,6 +8,7 @@ import { EASE_OUT } from '@/components/motion/Reveal'
 import { SplitHeading } from '@/components/motion/SplitHeading'
 import { MemberDialog } from '@/components/team/MemberDialog'
 import { useI18n } from '@/i18n'
+import { preloadImage } from '@/lib/image'
 
 const LINE = [0.76, 0, 0.24, 1] as const
 
@@ -32,6 +33,13 @@ export function TeamSection() {
   const [selected, setSelected] = useState<Member | null>(null)
   const [hovered, setHovered] = useState<Member | null>(null)
 
+  // Get the portraits ready before anyone hovers a row.
+  const section = useRef<HTMLElement>(null)
+  const near = useInView(section, { once: true, margin: '600px 0px' })
+  useEffect(() => {
+    if (near) team.forEach((member) => preloadImage(member.avatar))
+  }, [near])
+
   // Floating portrait that follows the cursor over the list (mouse only).
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -46,7 +54,7 @@ export function TeamSection() {
   }
 
   return (
-    <section id="team" className="relative scroll-mt-20 py-24 md:py-36">
+    <section ref={section} id="team" className="relative scroll-mt-20 py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <SplitHeading text={t.team.title} className="max-w-3xl font-display text-3xl font-bold tracking-tight text-balance md:text-5xl" />
 
