@@ -21,14 +21,14 @@ export const team = defineTeam([
     },
     avatar: '/team/nnra6864.jxl',
     bio: {
-      en: 'Started NnStdios and leads development. A Unity developer with 6+ years of experience who writes most of our gameplay code and systems in C#. Outside Unity, also writes Zig and models in Blender.',
-      sr: 'Pokrenuo je NnStdios i vodi razvoj. Unity developer sa 6+ godina iskustva, piše najveći deo našeg gameplay koda i sistema u C#-u. Van Unity-ja radi i u Zig-u i modeluje u Blender-u.',
-      ru: 'Основал NnStdios и руководит разработкой. Unity-разработчик с опытом больше 6 лет, пишет большую часть нашего игрового кода и систем на C#. Помимо Unity пишет на Zig и моделирует в Blender.',
+      en: 'Co-founded NnStdios and leads development. A Unity developer with 6+ years of experience who writes most of our gameplay code and systems in C#. Outside Unity, also codes in Zig and models in Blender.',
+      sr: 'Jedan od osnivača NnStdiosa i vođa razvoja. Unity developer sa više od 6 godina iskustva, u C#-u piše najveći deo gejmplej koda i sistema u našim igrama. Van Unityja programira u Zigu i modeluje u Blenderu.',
+      ru: 'Один из основателей NnStdios, руководит разработкой. Unity-разработчик с опытом более 6 лет, пишет на C# большую часть игрового кода и систем в наших играх. Помимо работы в Unity, программирует на Zig и моделирует в Blender.',
     },
-    skills: ['Unity', 'C#', 'Zig', 'Blender', 'Game design'],
+    skills: ['Unity', 'C#', 'Zig', 'Blender', { en: 'Game design', sr: 'Dizajn igara', ru: 'Геймдизайн' }],
     links: [
       { kind: 'github', url: 'https://github.com/nnra6864' },
-      { kind: 'website', url: 'https://nnra6864.github.io/nnra/', label: 'Portfolio' },
+      { kind: 'website', url: 'https://nnra6864.github.io/nnra/', label: { en: 'Portfolio', sr: 'Portfolio', ru: 'Портфолио' } },
     ],
   },
   {
@@ -41,11 +41,11 @@ export const team = defineTeam([
     },
     avatar: '/team/kubanana.jxl',
     bio: {
-      en: 'Started NnStdios. A Unity developer with 6+ years of experience. Outside Unity, also writes C#, Rust, and likes drawing. Founder of BiggyStudios.',
-      sr: 'Pokrenuo je NnStdios. Unity developer sa 6+ godina iskustva. Van Unity-ja piše i u C#-u, Rust-u i voli da crta. Osnivač BiggyStudios-a.',
-      ru: 'Основал NnStdios. Unity-разработчик с опытом более 6 лет. Помимо Unity, также пишет на C#, Rust и любит рисовать. Основатель BiggyStudios.',
+      en: 'Co-founded NnStdios. A Unity developer with 6+ years of experience. Outside Unity, also codes in C# and Rust and likes to draw. Founder of BiggyStudios.',
+      sr: 'Jedan od osnivača NnStdiosa. Unity developer sa više od 6 godina iskustva. Van Unityja programira u C#-u i Rustu i voli da crta. Osnivač BiggyStudiosa.',
+      ru: 'Один из основателей NnStdios. Unity-разработчик с опытом более 6 лет. Помимо работы в Unity, программирует на C# и Rust и любит рисовать. Основатель BiggyStudios.',
     },
-    skills: ['Unity', 'C#', 'Rust', 'Blender', 'Game design'],
+    skills: ['Unity', 'C#', 'Rust', 'Blender', { en: 'Game design', sr: 'Dizajn igara', ru: 'Геймдизайн' }],
     links: [
       { kind: 'github', url: 'https://github.com/Kubanana' },
       { kind: 'github', url: 'https://github.com/BiggyStudios', label: 'BiggyStudios' },
@@ -62,26 +62,35 @@ export const team = defineTeam([
     avatar: '/team/eldrejko.jxl',
     bio: {
       en: 'Our Blender artist. Models the characters, props and environments in our games, with clean topology and careful UV maps so every asset is ready for texturing. Also helps with development.',
-      sr: 'Naš Blender artist. Modeluje likove, propove i okruženja u našim igrama, sa čistom topologijom i pažljivo urađenim UV mapama, tako da je svaki model spreman za teksturisanje. Takođe pomaže i oko razvoja.',
-      ru: 'Наш Blender-художник. Моделирует персонажей, пропсы и окружение в наших играх, с чистой топологией и аккуратными UV-развёртками, чтобы каждый ассет был готов к текстурированию. Также помогает с разработкой.',
+      sr: 'Naš Blender artist. Modeluje likove, rekvizite i okruženja za naše igre, sa čistom topologijom i pažljivo urađenim UV mapama, tako da je svaki model spreman za teksturisanje. Pomaže i u razvoju.',
+      ru: 'Наш Blender-художник. Моделирует персонажей, предметы и окружение для наших игр с чистой топологией и аккуратными UV-развёртками, чтобы каждый ассет был готов к текстурированию. Помогает и с разработкой.',
     },
-    skills: ['Blender', '3D modeling', 'UV mapping', 'Environments'],
+    skills: [
+      'Blender',
+      { en: '3D modeling', sr: '3D modelovanje', ru: '3D-моделирование' },
+      { en: 'UV mapping', sr: 'UV mapiranje', ru: 'UV-развёртка' },
+      { en: 'Environments', sr: 'Okruženja', ru: 'Окружение' },
+    ],
   },
   {
     id: 'trowe',
     name: 'Trowe',
     role: {
       en: 'Texture artist & web developer',
-      sr: 'Tekstur artist i web developer',
-      ru: 'Текстурщик и веб-разработчик',
+      sr: 'Texture artist i web developer',
+      ru: 'Художник по текстурам и веб-разработчик',
     },
     // Old Discord avatar link no longer works. Add a new image here.
     avatar: undefined,
     bio: {
       en: 'Turns untextured models into finished assets by painting textures and building materials. Also built this website.',
-      sr: 'Pretvara netekstuirane modele u gotove asete, crta teksture i pravi materijale. On je napravio i ovaj sajt.',
-      ru: 'Превращает модели без текстур в готовые ассеты: рисует текстуры и собирает материалы. Ещё он сделал этот сайт.',
+      sr: 'Pretvara modele bez tekstura u gotove asete: crta teksture i pravi materijale. Napravio je i ovaj sajt.',
+      ru: 'Превращает модели без текстур в готовые ассеты: рисует текстуры и собирает материалы. Этот сайт тоже его работа.',
     },
-    skills: ['Texturing', 'Materials', 'Web development'],
+    skills: [
+      { en: 'Texturing', sr: 'Teksturisanje', ru: 'Текстурирование' },
+      { en: 'Materials', sr: 'Materijali', ru: 'Материалы' },
+      { en: 'Web development', sr: 'Izrada sajtova', ru: 'Веб-разработка' },
+    ],
   },
 ])

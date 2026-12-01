@@ -76,7 +76,7 @@ export function Header() {
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex" onPointerLeave={() => setHoveredNav(null)}>
+        <nav aria-label={t.nav.main} className="hidden items-center gap-1 md:flex" onPointerLeave={() => setHoveredNav(null)}>
           {items.map((item) => (
             <Link
               key={item.to}
@@ -112,9 +112,9 @@ export function Header() {
                 <SheetTitle>
                   <Wordmark className="text-lg" />
                 </SheetTitle>
-                <SheetDescription className="sr-only">{t.nav.openMenu}</SheetDescription>
+                <SheetDescription className="sr-only">{t.nav.menu}</SheetDescription>
               </SheetHeader>
-              <nav aria-label="Mobile" className="flex flex-col gap-1 px-4">
+              <nav aria-label={t.nav.main} className="flex flex-col gap-1 px-4">
                 {items.map((item, i) => (
                   <motion.div
                     key={item.to}

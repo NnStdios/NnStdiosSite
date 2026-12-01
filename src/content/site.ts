@@ -16,11 +16,11 @@ export const site = defineSite({
     title: {
       en: 'No name. Just games.',
       sr: 'Bez imena. Samo igre.',
-      ru: 'Без имени. Просто игры.',
+      ru: 'Без имени. Только игры.',
     },
     text: {
       en: 'A small independent team of Unity developers making 3D games for PC, from game jam ideas to finished projects.',
-      sr: 'Mali nezavisni tim Unity developera koji pravi 3D igre za PC, od game jam ideja do završenih projekata.',
+      sr: 'Mali nezavisni tim Unity developera koji pravi 3D igre za PC, od ideja sa game jamova do završenih projekata.',
       ru: 'Небольшая независимая команда Unity-разработчиков. Делаем 3D-игры для ПК: от идей с геймджемов до готовых проектов.',
     },
   },
@@ -28,13 +28,13 @@ export const site = defineSite({
   about: {
     statement: {
       en: 'NnStdios is short for No Name Studios. We are a small team of Unity developers, each with more than three years of experience. We focus on 3D games for PC, and we have built 2D and mobile games along the way.',
-      sr: 'NnStdios je skraćeno od No Name Studios. Mi smo mali tim Unity developera, svako sa više od tri godine iskustva. Fokusiramo se na 3D igre za PC, a usput smo pravili i 2D i mobilne igre.',
-      ru: 'NnStdios расшифровывается как No Name Studios. Мы небольшая команда Unity-разработчиков, у каждого больше трёх лет опыта. Основной фокус на 3D-играх для ПК, но за плечами у нас есть и 2D, и мобильные проекты.',
+      sr: 'NnStdios je skraćeno od No Name Studios. Mi smo mali tim Unity developera i svako od nas ima više od tri godine iskustva. Fokusirani smo na 3D igre za PC, a usput smo pravili i 2D i mobilne igre.',
+      ru: 'NnStdios расшифровывается как No Name Studios. Мы небольшая команда Unity-разработчиков, и у каждого из нас больше трёх лет опыта. В основном мы делаем 3D-игры для ПК, но за плечами у нас есть и 2D-игры, и мобильные проекты.',
     },
     details: {
-      en: 'Have a question, a game jam, or a project you want to build together? Reach out, we are always glad to work with new people.',
-      sr: 'Imaš pitanje, game jam ili projekat koji bi da radimo zajedno? Javi se, uvek nam je drago da radimo sa novim ljudima.',
-      ru: 'Есть вопрос, геймджем или проект, который хочется сделать вместе? Пишите, мы всегда рады новым людям.',
+      en: 'Have a question, a game jam in mind, or a project you want to build together? Reach out. We’re always glad to work with new people.',
+      sr: 'Imaš pitanje, game jam na umu ili projekat na kom bismo mogli da radimo zajedno? Javi se, uvek rado radimo s novim ljudima.',
+      ru: 'Есть вопрос, геймджем на примете или проект, который хочется сделать вместе? Пишите, мы всегда рады поработать с новыми людьми.',
     },
   },
 
@@ -59,11 +59,11 @@ export const site = defineSite({
     {
       title: 'Hopeless',
       year: 2023,
-      award: { en: '1st place, MET Talents 2023', sr: '1. mesto, MET Talents 2023', ru: '1 место, MET Talents 2023' },
+      award: { en: '1st place, MET Talents 2023', sr: '1. mesto, MET Talents 2023', ru: '1-е место, MET Talents 2023' },
       text: {
-        en: 'A compact game with a smooth presentation built entirely in Unity.',
-        sr: 'Kompaktna igra sa uglađenom prezentacijom, napravljena u potpunosti u Unity-ju.',
-        ru: 'Компактная игра с аккуратной подачей, целиком сделанная в Unity.',
+        en: 'A compact, polished game built entirely in Unity.',
+        sr: 'Kompaktna i uglađena igra, u potpunosti napravljena u Unityju.',
+        ru: 'Компактная и аккуратно оформленная игра, целиком сделанная в Unity.',
       },
       url: 'https://nnra6864.github.io/nnra/?page=Projects&project=22',
     },
@@ -72,18 +72,18 @@ export const site = defineSite({
       year: 2022,
       award: { en: 'Finalist, RAF Challenge 2022', sr: 'Finalista, RAF Challenge 2022', ru: 'Финалист RAF Challenge 2022' },
       text: {
-        en: 'Rich game UI interactions and a story about keeping nature and science in balance.',
-        sr: 'Bogate interakcije sa interfejsom i priča o balansu između prirode i nauke.',
-        ru: 'Сложное взаимодействие с интерфейсом и история о балансе между природой и наукой.',
+        en: 'Rich UI interactions and a story about keeping nature and science in balance.',
+        sr: 'Bogata interakcija sa interfejsom i priča o ravnoteži između prirode i nauke.',
+        ru: 'Насыщенный интерактивный интерфейс и история о балансе между природой и наукой.',
       },
       url: 'https://nnra6864.github.io/nnra/?page=Projects&project=21',
     },
     {
       title: 'ChronoScape',
       text: {
-        en: 'A good-looking Flappy Bird remake with time-scale mechanics and lightning you can blow up.',
-        sr: 'Lep rimejk Flappy Bird-a sa mehanikom usporavanja vremena i munjama koje možeš da razneseš.',
-        ru: 'Красивый ремейк Flappy Bird с управлением временем и молниями, которые можно взорвать.',
+        en: 'A good-looking Flappy Bird remake with time control and lightning you can blow up.',
+        sr: 'Lep rimejk igre Flappy Bird sa upravljanjem vremenom i munjama koje možeš da razneseš.',
+        ru: 'Красивый ремейк Flappy Bird с управлением временем и молниями, которые можно взрывать.',
       },
       url: 'https://nnra6864.github.io/nnra/?page=Projects&project=24',
     },

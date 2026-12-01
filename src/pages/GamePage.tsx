@@ -163,7 +163,7 @@ function GameSidebar({ game }: { game: GameEntry }) {
         </div>
         {game.engine && <Fact label={t.game.engine}>{game.engine}</Fact>}
         {game.year && <Fact label={t.game.year}>{game.year}</Fact>}
-        {game.platforms && game.platforms.length > 0 && <Fact label={t.game.platforms}>{game.platforms.join(', ')}</Fact>}
+        {game.platforms && game.platforms.length > 0 && <Fact label={t.game.platforms}>{game.platforms.map(tx).join(', ')}</Fact>}
         {game.genres && game.genres.length > 0 && <Fact label={t.game.genre}>{game.genres.map(tx).join(', ')}</Fact>}
         {game.facts?.map((f, i) => (
           <Fact key={i} label={tx(f.label)}>
@@ -186,7 +186,7 @@ function GameSidebar({ game }: { game: GameEntry }) {
                   <MemberAvatar member={m} className="size-10" />
                   <span className="min-w-0">
                     <span className="block font-medium">{m.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{tx(m.role)}</span>
+                    <span className="block text-pretty text-xs text-muted-foreground">{tx(m.role)}</span>
                   </span>
                 </button>
               </li>
@@ -220,7 +220,7 @@ export default function GamePage() {
           </Reveal>
           {game.content && game.content.length > 0 && <Blocks blocks={game.content} />}
         </article>
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <GameSidebar game={game} />
         </aside>
       </div>

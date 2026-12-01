@@ -16,16 +16,16 @@ export default defineGame({
 
   // Short line for cards. Use { en, sr, ru } to translate.
   tagline: {
-    en: 'Keep the lighthouse burning on an island that will not stay still.',
-    sr: 'Održi svetionik upaljenim na ostrvu koje ne miruje.',
+    en: 'Keep the lighthouse burning on an island that won’t stay still.',
+    sr: 'Ne daj da se svetionik ugasi na ostrvu koje nikad ne miruje.',
     ru: 'Не дайте маяку погаснуть на острове, который никогда не стоит на месте.',
   },
 
   // First paragraph on the game page.
   description: {
     en: 'A calm exploration game about the last keeper of a lighthouse on a drifting island. Gather fuel, repair the lamp and guide lost ships home through the fog.',
-    sr: 'Mirna igra istraživanja o poslednjem čuvaru svetionika na ostrvu koje pluta. Skupljaj gorivo, popravljaj lampu i vodi izgubljene brodove kući kroz maglu.',
-    ru: 'Спокойная игра-исследование о последнем смотрителе маяка на дрейфующем острове. Собирайте топливо, чините лампу и проводите заблудившиеся корабли домой сквозь туман.',
+    sr: 'Mirna istraživačka igra o poslednjem čuvaru svetionika na plutajućem ostrvu. Skupljaj gorivo, popravljaj lampu i vodi izgubljene brodove kroz maglu do kuće.',
+    ru: 'Спокойная исследовательская игра о последнем смотрителе маяка на дрейфующем острове. Собирайте топливо, чините лампу и ведите заблудившиеся корабли домой сквозь туман.',
   },
 
   // released | in-development | prototype | game-jam | concept | on-hold
@@ -49,9 +49,9 @@ export default defineGame({
 
   year: 2026,
   engine: 'Unity',
-  platforms: ['PC', 'Steam Deck'],
+  platforms: [{ en: 'PC', sr: 'PC', ru: 'ПК' }, 'Steam Deck'],
   genres: [
-    { en: 'Exploration', sr: 'Istraživanje', ru: 'Исследование' },
+    { en: 'Exploration', sr: 'Istraživačka', ru: 'Исследование мира' },
     { en: 'Cozy', sr: 'Opuštajuća', ru: 'Уютная' },
   ],
 
@@ -67,7 +67,7 @@ export default defineGame({
     {
       kind: 'steam',
       url: 'https://store.steampowered.com',
-      label: { en: 'Wishlist on Steam', sr: 'Dodaj na Steam listu želja', ru: 'В желаемое Steam' },
+      label: { en: 'Wishlist on Steam', sr: 'Dodaj na Steam listu želja', ru: 'Добавить в желаемое в Steam' },
     },
     { kind: 'github', url: 'https://github.com/NnStdios' },
   ],
@@ -77,8 +77,8 @@ export default defineGame({
 
   // Extra rows for the facts panel.
   facts: [
-    { label: { en: 'Players', sr: 'Igrači', ru: 'Игроки' }, value: { en: 'Single-player', sr: 'Jedan igrač', ru: 'Одиночная игра' } },
-    { label: { en: 'Session', sr: 'Partija', ru: 'Сессия' }, value: { en: '20 to 40 min', sr: '20 do 40 min', ru: '20-40 мин' } },
+    { label: { en: 'Players', sr: 'Igrači', ru: 'Игроки' }, value: { en: 'Single-player', sr: 'Jedan igrač', ru: 'Один игрок' } },
+    { label: { en: 'Session length', sr: 'Trajanje partije', ru: 'Длина сессии' }, value: { en: '20–40 min', sr: '20–40 min', ru: '20–40 мин' } },
   ],
 
   // Page body. Mix and repeat blocks in any order.
@@ -89,7 +89,7 @@ export default defineGame({
       lead: true,
       text: {
         en: 'Every night the island drifts somewhere new. Every morning you have to find your way back to the lamp.',
-        sr: 'Svake noći ostrvo odpluta na novo mesto. Svakog jutra moraš ponovo da pronađeš put do lampe.',
+        sr: 'Svake noći ostrvo otpluta na novo mesto. Svakog jutra moraš ponovo da pronađeš put do lampe.',
         ru: 'Каждую ночь остров уносит в новое место. Каждое утро нужно заново искать дорогу к лампе.',
       },
     },
@@ -101,22 +101,22 @@ export default defineGame({
       alt: { en: 'Placeholder landscape', sr: 'Privremena slika pejzaža', ru: 'Временное изображение пейзажа' },
       caption: {
         en: 'Placeholder image. Replace with a screenshot.',
-        sr: 'Privremena slika. Zameni je snimkom ekrana.',
-        ru: 'Временное изображение. Замените скриншотом.',
+        sr: 'Privremena slika. Zameni je snimkom ekrana iz igre.',
+        ru: 'Временное изображение. Замените его скриншотом.',
       },
       wide: true,
     },
 
-    { type: 'heading', text: { en: 'How it plays', sr: 'Kako se igra', ru: 'Как играется' } },
+    { type: 'heading', text: { en: 'How it plays', sr: 'Kako se igra', ru: 'Игровой процесс' } },
 
     // Text supports **bold**, *italic*, `code` and [links](https://example.com).
     // An empty line starts a new paragraph.
     {
       type: 'text',
       text: {
-        en: 'Your day is split in two. In daylight you explore the island, collect **driftwood and oil**, and fix whatever the last storm broke.\n\nAt night you climb the tower and keep the light steady. Ships only follow a lamp they can *trust*.',
-        sr: 'Dan ti je podeljen na dva dela. Danju istražuješ ostrvo, skupljaš **naplavljeno drvo i ulje** i popravljaš ono što je poslednja oluja polomila.\n\nNoću se penješ na kulu i održavaš svetlo stabilnim. Brodovi prate samo lampu kojoj mogu da *veruju*.',
-        ru: 'День делится на две части. При свете вы исследуете остров, собираете **плавник и масло** и чините то, что сломал последний шторм.\n\nНочью вы поднимаетесь на башню и держите свет ровным. Корабли идут только на тот огонь, которому могут *доверять*.',
+        en: 'Your day is split in two. By day you explore the island, collect **driftwood and oil**, and fix whatever the last storm broke.\n\nAt night you climb the tower and keep the light steady. Ships only follow a lamp they can *trust*.',
+        sr: 'Dan je podeljen na dva dela. Danju istražuješ ostrvo, skupljaš **naplavljeno drvo i ulje** i popravljaš sve što je poslednja oluja polomila.\n\nNoću se penješ na kulu i paziš da svetlo gori ravnomerno. Brodovi prate samo svetlo kojem mogu da *veruju*.',
+        ru: 'День делится на две части. Днём вы исследуете остров, собираете **плавник и масло** и чините то, что сломал последний шторм.\n\nНочью вы поднимаетесь на башню и следите, чтобы свет горел ровно. Корабли идут только на тот огонь, которому могут *доверять*.',
       },
     },
 
@@ -135,10 +135,10 @@ export default defineGame({
         },
         {
           icon: 'lighthouse',
-          title: { en: 'Tend the lamp', sr: 'Čuvaj lampu', ru: 'Следите за лампой' },
+          title: { en: 'Tend the lamp', sr: 'Brini o lampi', ru: 'Следите за лампой' },
           text: {
             en: 'Fuel, lenses and clockwork all need care.',
-            sr: 'Gorivo, sočiva i mehanizam traže pažnju.',
+            sr: 'Gorivo, sočiva i mehanizam zahtevaju negu.',
             ru: 'Топливо, линзы и механизм требуют ухода.',
           },
         },
@@ -147,7 +147,7 @@ export default defineGame({
           title: { en: 'Read the sea', sr: 'Čitaj more', ru: 'Читайте море' },
           text: {
             en: 'Fog, tides and storms decide who makes it home.',
-            sr: 'Magla, plima i oluje odlučuju ko stiže kući.',
+            sr: 'Magla, plima i oluje odlučuju ko će stići kući.',
             ru: 'Туман, приливы и штормы решают, кто доберётся домой.',
           },
         },
@@ -159,8 +159,8 @@ export default defineGame({
       type: 'stats',
       items: [
         { value: '1', label: { en: 'island', sr: 'ostrvo', ru: 'остров' } },
-        { value: '30+', label: { en: 'nights to survive', sr: 'noći za preživeti', ru: 'ночей, которые нужно пережить' } },
-        { value: '12', label: { en: 'ships to guide home', sr: 'brodova za vratiti kući', ru: 'кораблей, которые нужно вернуть домой' } },
+        { value: '30+', label: { en: 'nights to survive', sr: 'noći koje treba preživeti', ru: 'ночей, которые нужно пережить' } },
+        { value: '12', label: { en: 'ships to guide home', sr: 'brodova koje treba dovesti kući', ru: 'кораблей, которые нужно привести домой' } },
       ],
     },
 
@@ -169,9 +169,9 @@ export default defineGame({
       type: 'gallery',
       columns: 3,
       images: [
-        { src: '/games/driftlight/placeholder-1036.jxl', alt: 'Placeholder' },
-        { src: '/games/driftlight/placeholder-1039.jxl', alt: 'Placeholder' },
-        { src: '/games/driftlight/placeholder-1018.jxl', alt: 'Placeholder' },
+        { src: '/games/driftlight/placeholder-1036.jxl', alt: { en: 'Placeholder image', sr: 'Privremena slika', ru: 'Временное изображение' } },
+        { src: '/games/driftlight/placeholder-1039.jxl', alt: { en: 'Placeholder image', sr: 'Privremena slika', ru: 'Временное изображение' } },
+        { src: '/games/driftlight/placeholder-1018.jxl', alt: { en: 'Placeholder image', sr: 'Privremena slika', ru: 'Временное изображение' } },
       ],
     },
 
@@ -182,7 +182,7 @@ export default defineGame({
       caption: {
         en: 'Placeholder video. Replace with your trailer.',
         sr: 'Privremeni video. Zameni ga trejlerom.',
-        ru: 'Временное видео. Замените трейлером.',
+        ru: 'Временное видео. Замените его трейлером.',
       },
     },
 
@@ -191,8 +191,8 @@ export default defineGame({
       type: 'quote',
       text: {
         en: 'We wanted a game you could play with a cup of tea on a rainy evening.',
-        sr: 'Hteli smo igru koju možeš da igraš uz šolju čaja u kišno veče.',
-        ru: 'Мы хотели игру, в которую можно играть с чашкой чая дождливым вечером.',
+        sr: 'Hteli smo igru koju možeš da igraš kišne večeri, uz šolju čaja.',
+        ru: 'Мы хотели сделать игру, в которую можно играть дождливым вечером за чашкой чая.',
       },
       author: 'nnra6864',
       role: { en: 'Lead developer', sr: 'Glavni developer', ru: 'Ведущий разработчик' },
@@ -211,20 +211,20 @@ export default defineGame({
           title: { en: 'First prototype', sr: 'Prvi prototip', ru: 'Первый прототип' },
           text: {
             en: 'Day and night loop with a working lamp.',
-            sr: 'Smena dana i noći sa lampom koja radi.',
+            sr: 'Smena dana i noći i lampa koja radi.',
             ru: 'Смена дня и ночи и работающая лампа.',
           },
         },
         {
           date: '2026-08',
-          title: { en: 'Drifting island', sr: 'Ostrvo koje pluta', ru: 'Дрейфующий остров' },
+          title: { en: 'Drifting island', sr: 'Plutajuće ostrvo', ru: 'Дрейфующий остров' },
           text: {
             en: 'Procedural coastline that changes every night.',
             sr: 'Proceduralna obala koja se menja svake noći.',
             ru: 'Процедурная береговая линия, которая меняется каждую ночь.',
           },
         },
-        { date: '2027', title: { en: 'Demo', sr: 'Demo', ru: 'Демо' } },
+        { date: '2027', title: { en: 'Demo', sr: 'Demo', ru: 'Демоверсия' } },
       ],
     },
 
@@ -238,7 +238,7 @@ export default defineGame({
           sr: 'Prevodi na srpski, engleski i ruski',
           ru: 'Переводы на сербский, английский и русский',
         },
-        { en: 'Photo mode', sr: 'Foto režim', ru: 'Фоторежим' },
+        { en: 'Photo mode', sr: 'Foto-režim', ru: 'Фоторежим' },
       ],
     },
 
@@ -249,8 +249,8 @@ export default defineGame({
       title: { en: 'This is an example', sr: 'Ovo je primer', ru: 'Это пример' },
       text: {
         en: 'Driftlight is a sample page that shows what a game page can contain. See `src/content/games/driftlight.ts`.',
-        sr: 'Driftlight je primer stranice koji pokazuje šta stranica igre može da sadrži. Pogledaj `src/content/games/driftlight.ts`.',
-        ru: 'Driftlight: пример страницы, который показывает, что может быть на странице игры. См. `src/content/games/driftlight.ts`.',
+        sr: 'Driftlight je primer koji pokazuje šta sve stranica igre može da sadrži. Pogledaj `src/content/games/driftlight.ts`.',
+        ru: 'Driftlight служит примером того, что может быть на странице игры. См. `src/content/games/driftlight.ts`.',
       },
     },
 

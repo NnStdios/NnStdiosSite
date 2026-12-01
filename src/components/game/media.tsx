@@ -29,7 +29,7 @@ export function YouTube({ video, title, className }: { video: string; title?: st
       {playing ? (
         <iframe
           src={embedUrl(id)}
-          title={title ?? 'YouTube video'}
+          title={title ?? t.game.video}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           className="absolute inset-0 size-full"

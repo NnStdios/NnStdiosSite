@@ -15,7 +15,7 @@ export function MemberDialog({ member, onClose }: { member: Member | null; onClo
 
   return (
     <Dialog open={Boolean(member)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[88dvh] grid-cols-1 overflow-y-auto sm:max-w-xl">
         {member && (
           <>
             <DialogHeader className="flex-row items-center gap-4 text-left">
@@ -32,7 +32,7 @@ export function MemberDialog({ member, onClose }: { member: Member | null; onClo
               <div>
                 <h3 className="mb-3 text-sm font-medium text-muted-foreground">{t.team.skills}</h3>
                 <ul className="flex flex-wrap gap-2">
-                  {member.skills.map((skill) => (
+                  {member.skills.map(tx).map((skill) => (
                     <li key={skill} className="rounded-full border bg-secondary/50 px-3 py-1 text-sm">
                       {skill}
                     </li>
@@ -46,7 +46,7 @@ export function MemberDialog({ member, onClose }: { member: Member | null; onClo
               {memberGames.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t.team.noGames}</p>
               ) : (
-                <ul className="grid gap-2">
+                <ul className="grid grid-cols-1 gap-2">
                   {memberGames.map((game) => (
                     <li key={game.slug}>
                       <Link
@@ -59,7 +59,7 @@ export function MemberDialog({ member, onClose }: { member: Member | null; onClo
                         </div>
                         <div className="min-w-0">
                           <p className="font-medium">{game.title}</p>
-                          <p className="truncate text-sm text-muted-foreground">{tx(game.tagline)}</p>
+                          <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">{tx(game.tagline)}</p>
                         </div>
                       </Link>
                     </li>

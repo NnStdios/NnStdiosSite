@@ -7,7 +7,7 @@
  */
 const en = {
   meta: {
-    homeTitle: 'NnStdios, independent game studio',
+    homeTitle: 'Independent game studio',
     notFoundTitle: 'Page not found',
   },
   nav: {
@@ -18,15 +18,18 @@ const en = {
     skip: 'Skip to content',
     openMenu: 'Open menu',
     home: 'Home',
+    menu: 'Menu',
+    main: 'Main navigation',
+    footer: 'Footer navigation',
   },
   hero: {
     primary: 'See our games',
     secondary: 'Meet the team',
   },
   games: {
-    title: 'Games we are making',
+    title: 'Games we’re making',
     open: 'View game',
-    empty: 'No games here yet. Add a file to src/content/games to show one.',
+    empty: 'No games here yet. Check back soon.',
   },
   status: {
     released: 'Released',
@@ -39,7 +42,7 @@ const en = {
   about: {
     label: 'About us',
     earlierTitle: 'Earlier work',
-    earlierText: 'A few of the projects we worked on before.',
+    earlierText: 'Some of the projects we worked on before.',
     visit: 'Open project',
   },
   team: {
@@ -48,7 +51,7 @@ const en = {
     skills: 'Skills',
     workedOn: 'Projects',
     links: 'Links',
-    noGames: 'No public games yet.',
+    noGames: 'No public projects yet.',
   },
   supporters: {
     title: 'Supporters',
@@ -69,14 +72,14 @@ const en = {
     team: 'Made by',
     more: 'More games',
     playVideo: 'Play video',
+    video: 'YouTube video',
     openImage: 'Open image',
-    prev: 'Previous',
-    next: 'Next',
-    close: 'Close',
+    prev: 'Previous image',
+    next: 'Next image',
   },
   notFound: {
     title: 'Nothing here',
-    text: 'This page does not exist or was moved.',
+    text: 'This page doesn’t exist or has been moved.',
     back: 'Back to home',
   },
   links: {
@@ -90,6 +93,7 @@ const en = {
     theme: 'Theme',
     light: 'Light',
     dark: 'Dark',
+    close: 'Close',
     toTop: 'Back to top',
     rights: 'All rights reserved.',
   },

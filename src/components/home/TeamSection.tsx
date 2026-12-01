@@ -88,7 +88,7 @@ export function TeamSection() {
                     {tx(member.role)}
                   </span>
                   <span className="hidden flex-wrap gap-1.5 md:col-span-2 md:flex">
-                    {member.skills?.slice(0, 3).map((s, si) => (
+                    {member.skills?.slice(0, 3).map(tx).map((s, si) => (
                       <span
                         key={s}
                         className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground transition-[translate,border-color,color] duration-300 group-hover:-translate-y-0.5 group-hover:border-brand/40 group-hover:text-foreground"

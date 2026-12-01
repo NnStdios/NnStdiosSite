@@ -151,7 +151,7 @@ export interface Game {
 
   year?: number | string
   engine?: string
-  platforms?: string[]
+  platforms?: Text[]
   genres?: Text[]
   /** Member ids from team.ts. Their cards will link to this game. */
   team?: string[]
@@ -178,7 +178,7 @@ export interface Member {
   /** Image URL or a file in /public/team/ (.jxl works too). Shows initials if missing or broken. */
   avatar?: ImageSource
   bio: Text
-  skills?: string[]
+  skills?: Text[]
   links?: LinkItem[]
 }
 

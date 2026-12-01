@@ -13,17 +13,23 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
 }
 
 /** Value for <html lang>. Serbian content is written in Latin script. */
-const HTML_LANG: Record<Lang, string> = { sr: 'sr-Latn', en: 'en', ru: 'ru' }
+export const HTML_LANG: Record<Lang, string> = { sr: 'sr-Latn', en: 'en', ru: 'ru' }
 
 const STORAGE_KEY = 'nn-lang'
 
 const isLang = (value: string): value is Lang => (LANGS as readonly string[]).includes(value)
 
+/** Line break rules: keeps one-letter words with the next word, and "3D-" with what follows it. */
+function tidyBreaks(text: string): string {
+  return text.replace(/(?<![\p{L}\p{N}])([iuoskaIUOSKA]|[а-яёА-ЯЁ]) (?=\S)/gu, '$1 ').replace(/([23]D|UV)-(?=[а-яё])/g, '$1-⁠')
+}
+
 /** Picks the right language from a translatable text value. */
 export function resolveText(text: Text | undefined, lang: Lang): string {
   if (text == null) return ''
   if (typeof text === 'string') return text
-  return text[lang] ?? text.en ?? text.sr ?? text.ru ?? ''
+  const value = text[lang] ?? text.en ?? text.sr ?? text.ru ?? ''
+  return lang === 'en' ? value : tidyBreaks(value)
 }
 
 function detectLanguage(): Lang {

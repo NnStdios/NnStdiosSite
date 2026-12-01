@@ -20,7 +20,7 @@
         var t = localStorage.getItem('nn-theme')
         if (t === 'light') document.documentElement.classList.remove('dark')
         var l = localStorage.getItem('nn-lang')
-        if (l) document.documentElement.lang = l
+        if (l) document.documentElement.lang = l === 'sr' ? 'sr-Latn' : l
       } catch (e) {}
     </script>
   </head>

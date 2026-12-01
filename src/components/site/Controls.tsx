@@ -2,7 +2,7 @@ import { Check, Moon, Sun, Translate } from '@phosphor-icons/react'
 import { LANGS } from '@/content/types'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { LANGUAGE_NAMES, useI18n } from '@/i18n'
+import { HTML_LANG, LANGUAGE_NAMES, useI18n } from '@/i18n'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
@@ -19,7 +19,7 @@ export function LanguageSwitcher({ className, align = 'end' }: { className?: str
       <DropdownMenuContent align={align} className="min-w-44 rounded-xl">
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t.ui.language}</DropdownMenuLabel>
         {LANGS.map((l) => (
-          <DropdownMenuItem key={l} onSelect={() => setLang(l)} className="justify-between rounded-lg" lang={l}>
+          <DropdownMenuItem key={l} onSelect={() => setLang(l)} className="justify-between rounded-lg" lang={HTML_LANG[l]}>
             {LANGUAGE_NAMES[l]}
             {l === lang && <Check weight="bold" className="size-4 text-brand-ink" />}
           </DropdownMenuItem>

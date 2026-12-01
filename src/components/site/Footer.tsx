@@ -30,7 +30,7 @@ export function Footer() {
           <Socials className="mt-6 -ml-2" size="icon" />
         </div>
 
-        <nav aria-label="Footer" className="md:col-span-3">
+        <nav aria-label={t.nav.footer} className="md:col-span-3">
           <ul className="grid gap-0.5 text-sm md:gap-2">
             {items.map((item) => (
               <li key={item.to}>

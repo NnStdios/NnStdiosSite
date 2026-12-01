@@ -2,7 +2,7 @@ import type { Dictionary } from './en'
 
 const sr: Dictionary = {
   meta: {
-    homeTitle: 'NnStdios, nezavisni studio za igre',
+    homeTitle: 'Nezavisni studio za razvoj igara',
     notFoundTitle: 'Stranica nije pronađena',
   },
   nav: {
@@ -10,18 +10,21 @@ const sr: Dictionary = {
     about: 'O nama',
     team: 'Tim',
     contact: 'Kontakt',
-    skip: 'Preskoči na sadržaj',
+    skip: 'Pređi na sadržaj',
     openMenu: 'Otvori meni',
     home: 'Početna',
+    menu: 'Meni',
+    main: 'Glavna navigacija',
+    footer: 'Navigacija u podnožju',
   },
   hero: {
-    primary: 'Pogledaj igre',
+    primary: 'Pogledaj naše igre',
     secondary: 'Upoznaj tim',
   },
   games: {
     title: 'Igre na kojima radimo',
-    open: 'Otvori igru',
-    empty: 'Još nema igara. Dodaj fajl u src/content/games da bi se prikazala.',
+    open: 'Pogledaj igru',
+    empty: 'Ovde još nema igara. Svrati ponovo uskoro.',
   },
   status: {
     released: 'Izašla',
@@ -38,16 +41,16 @@ const sr: Dictionary = {
     visit: 'Otvori projekat',
   },
   team: {
-    title: 'Ljudi iza igara',
+    title: 'Ljudi iza naših igara',
     profile: 'Pogledaj profil',
     skills: 'Veštine',
     workedOn: 'Projekti',
     links: 'Linkovi',
-    noGames: 'Još nema javnih igara.',
+    noGames: 'Još nema javnih projekata.',
   },
   supporters: {
-    title: 'Podržavaoci',
-    text: 'Hvala svima koji nam pomažu da nastavimo.',
+    title: 'Podržavaju nas',
+    text: 'Hvala svima koji nam pomažu da idemo dalje.',
   },
   contact: {
     title: 'Hajde da napravimo nešto zajedno',
@@ -61,13 +64,13 @@ const sr: Dictionary = {
     platforms: 'Platforme',
     genre: 'Žanr',
     year: 'Godina',
-    team: 'Napravili',
+    team: 'Autori',
     more: 'Još igara',
     playVideo: 'Pusti video',
+    video: 'YouTube video',
     openImage: 'Otvori sliku',
-    prev: 'Prethodna',
-    next: 'Sledeća',
-    close: 'Zatvori',
+    prev: 'Prethodna slika',
+    next: 'Sledeća slika',
   },
   notFound: {
     title: 'Ovde nema ničega',
@@ -77,7 +80,7 @@ const sr: Dictionary = {
   links: {
     website: 'Sajt',
     download: 'Preuzmi',
-    email: 'Email',
+    email: 'Imejl',
     git: 'Git',
   },
   ui: {
@@ -85,6 +88,7 @@ const sr: Dictionary = {
     theme: 'Tema',
     light: 'Svetla',
     dark: 'Tamna',
+    close: 'Zatvori',
     toTop: 'Nazad na vrh',
     rights: 'Sva prava zadržana.',
   },

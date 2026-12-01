@@ -17,7 +17,7 @@ export default defineGame({
   description: {
     en: 'A short paragraph for the top of the page.',
     sr: 'Kratak pasus za vrh stranice.',
-    ru: 'Короткий абзац для начала страницы.',
+    ru: 'Короткий абзац в начале страницы.',
   },
   status: 'prototype',
   engine: 'Unity',

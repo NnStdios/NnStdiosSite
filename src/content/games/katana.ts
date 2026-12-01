@@ -4,17 +4,16 @@ import { defineGame } from '../types'
 export default defineGame({
   title: 'Katana',
   tagline: {
-    en: 'Cannons fire fruit across a colosseum. You cut it apart mid-air.',
-    sr: 'Topovi ispaljuju voće po Koloseumu. Ti ga sečeš u letu.',
-    ru: 'Пушки стреляют фруктами по Колизею. Вы режете их на лету.',
+    en: 'Cannons fire fruit across a colosseum. You slice it mid-air.',
+    sr: 'Topovi ispaljuju voće preko koloseuma. Ti ga sečeš u letu.',
+    ru: 'Пушки палят фруктами через весь колизей. Вы рубите их на лету.',
   },
   description: {
-    en: 'Katana started as our game jam entry and grew into a bigger project. Cannons around a colosseum launch fruit into the air, and your job is to slice all of it before it lands, while bombs fly in with the fruit.',
-    sr: 'Katana je počela kao naš game jam projekat i prerasla u nešto veće. Topovi oko Koloseuma ispaljuju voće u vazduh, a tvoj zadatak je da sve isečeš pre nego što padne, dok između voća lete i bombe.',
-    ru: 'Katana начиналась как наш проект для геймджема и выросла в нечто большее. Пушки вокруг Колизея подбрасывают фрукты в воздух, и ваша задача разрезать их все до того, как они упадут. А вместе с фруктами летят бомбы.',
+    en: 'Katana started as our game jam entry and grew into a bigger project. Cannons around a colosseum launch fruit into the air, and your job is to slice all of it before it lands. Watch out, because bombs fly in with the fruit.',
+    sr: 'Katana je počela kao naš game jam projekat i prerasla u nešto veće. Topovi oko koloseuma ispaljuju voće u vazduh, a tvoj zadatak je da ga svo isečeš pre nego što padne. Pazi, među voćem lete i bombe.',
+    ru: 'Katana начиналась как наш проект для геймджема и выросла в нечто большее. Пушки вокруг колизея выстреливают фруктами в воздух, а вам нужно разрубить их все, пока они не упали. Будьте осторожны: вместе с фруктами летят и бомбы.',
   },
   status: 'in-development',
-  // JPEG XL first, WebP for browsers that cannot show it.
   cover: '/games/katana/cover.jxl',
   accent: '#f5b301',
   featured: true,
@@ -22,9 +21,9 @@ export default defineGame({
 
   year: 2025,
   engine: 'Unity',
-  platforms: ['PC'],
+  platforms: [{ en: 'PC', sr: 'PC', ru: 'ПК' }],
   genres: [
-    { en: 'Action', sr: 'Akcija', ru: 'Экшен' },
+    { en: 'Action', sr: 'Akciona', ru: 'Экшен' },
     { en: 'Arcade', sr: 'Arkadna', ru: 'Аркада' },
   ],
   team: ['nnra6864', 'darko', 'trowe'],
@@ -35,35 +34,35 @@ export default defineGame({
   ],
 
   content: [
-    { type: 'heading', text: { en: 'What is in the game', sr: 'Šta ima u igri', ru: 'Что есть в игре' } },
+    { type: 'heading', text: { en: 'What’s in the game', sr: 'Šta te čeka u igri', ru: 'Что вас ждёт в игре' } },
     {
       type: 'features',
       items: [
         {
           icon: 'sword',
-          title: { en: 'Real cuts', sr: 'Pravi rezovi', ru: 'Настоящие разрезы' },
+          title: { en: 'Real cuts', sr: 'Pravi rezovi', ru: 'Честные разрезы' },
           text: {
-            en: 'Fruit breaks into physics fragments exactly where your blade passes through it.',
-            sr: 'Voće se lomi u fizičke delove tačno tamo gde ga sečivo preseče.',
-            ru: 'Фрукты разлетаются на физические куски ровно там, где прошёл клинок.',
+            en: 'Fruit breaks into physics-driven pieces exactly where your blade passes through it.',
+            sr: 'Voće se raspada na komade sa pravom fizikom, tačno tamo gde ga sečivo preseče.',
+            ru: 'Фрукты разлетаются на куски по законам физики ровно там, где прошёл клинок.',
           },
         },
         {
           icon: 'bomb',
-          title: { en: 'Bombs in the mix', sr: 'Bombe između voća', ru: 'Бомбы среди фруктов' },
+          title: { en: 'Bombs in the mix', sr: 'Bombe među voćem', ru: 'Бомбы среди фруктов' },
           text: {
-            en: 'The cannons do not only fire fruit, so you have to watch what you swing at.',
-            sr: 'Topovi ne ispaljuju samo voće, pa moraš da paziš šta sečeš.',
-            ru: 'Пушки стреляют не только фруктами, так что смотрите, по чему бьёте.',
+            en: 'The cannons fire more than just fruit, so watch what you swing at.',
+            sr: 'Topovi ne ispaljuju samo voće, pa dobro pazi šta sečeš.',
+            ru: 'Пушки стреляют не только фруктами, так что смотрите, что рубите.',
           },
         },
         {
           icon: 'timer',
-          title: { en: 'Time-scale effects', sr: 'Usporavanje vremena', ru: 'Замедление времени' },
+          title: { en: 'Slow motion', sr: 'Usporavanje vremena', ru: 'Замедление времени' },
           text: {
-            en: 'The action slows down at the right moments to make the big cuts feel heavy.',
-            sr: 'Akcija se usporava u pravim trenucima, pa veliki rezovi imaju težinu.',
-            ru: 'В нужные моменты действие замедляется, и мощные удары ощущаются весомо.',
+            en: 'The action slows down at the right moments so the big cuts feel heavy.',
+            sr: 'Akcija se usporava u pravim trenucima, pa veliki rezovi dobijaju na težini.',
+            ru: 'В нужные моменты действие замедляется, и мощные удары ощущаются весомее.',
           },
         },
         {
@@ -71,8 +70,8 @@ export default defineGame({
           title: { en: 'Modifiers', sr: 'Modifikatori', ru: 'Модификаторы' },
           text: {
             en: 'Modifiers change the rules of a run, so no two attempts play the same.',
-            sr: 'Modifikatori menjaju pravila partije, pa nijedan pokušaj nije isti.',
-            ru: 'Модификаторы меняют правила забега, и ни одна попытка не похожа на другую.',
+            sr: 'Modifikatori menjaju pravila, pa nijedna partija nije ista.',
+            ru: 'Модификаторы меняют правила, поэтому двух одинаковых партий не бывает.',
           },
         },
         {
@@ -86,10 +85,10 @@ export default defineGame({
         },
         {
           icon: 'translate',
-          title: { en: 'Made for everyone', sr: 'Za sve igrače', ru: 'Для всех игроков' },
+          title: { en: 'Made for everyone', sr: 'Za svakoga', ru: 'Для каждого' },
           text: {
             en: 'Translated menus and fully rebindable controls.',
-            sr: 'Prevedeni meniji i kontrole koje možeš potpuno da promeniš.',
+            sr: 'Prevedeni meniji i kontrole koje možeš potpuno da prilagodiš.',
             ru: 'Переведённые меню и полностью настраиваемое управление.',
           },
         },
@@ -100,8 +99,8 @@ export default defineGame({
       type: 'text',
       text: {
         en: 'Every run happens inside a colosseum that we modeled and textured ourselves: stone walls, a sand floor, a metal cage and the cannons that start the chaos.',
-        sr: 'Svaka partija se odvija u Koloseumu koji smo sami modelovali i teksturisali: kameni zidovi, pod od peska, metalni kavez i topovi koji započinju haos.',
-        ru: 'Каждый забег проходит в Колизее, который мы сами смоделировали и затекстурировали: каменные стены, песчаная арена, металлическая клетка и пушки, с которых начинается хаос.',
+        sr: 'Svaka partija se odvija u koloseumu koji smo sami modelovali i teksturisali: kameni zidovi, peščani pod, metalni kavez i topovi od kojih počinje haos.',
+        ru: 'Каждая партия проходит в колизее, который мы сами смоделировали и затекстурировали: каменные стены, песчаный пол, металлическая клетка и пушки, с которых начинается хаос.',
       },
     },
     { type: 'heading', text: { en: 'Progress', sr: 'Napredak', ru: 'Прогресс' } },
@@ -113,13 +112,13 @@ export default defineGame({
           title: { en: 'Game jam entry', sr: 'Game jam projekat', ru: 'Проект для геймджема' },
           text: {
             en: 'The first version of Katana is built for a game jam.',
-            sr: 'Prva verzija Katane nastaje za game jam.',
-            ru: 'Первая версия Katana создаётся для геймджема.',
+            sr: 'Prva verzija Katane nastaje na game jamu.',
+            ru: 'Мы делаем первую версию Katana для геймджема.',
           },
         },
         {
           date: '2025-12',
-          title: { en: 'Colosseum assets', sr: 'Aseti za Koloseum', ru: 'Ассеты Колизея' },
+          title: { en: 'Colosseum assets', sr: 'Modeli za koloseum', ru: 'Ассеты для колизея' },
           text: {
             en: 'New models and textures for the arena, the cage and the cannons.',
             sr: 'Novi modeli i teksture za arenu, kavez i topove.',
@@ -131,8 +130,8 @@ export default defineGame({
           title: { en: 'In development', sr: 'U razvoju', ru: 'В разработке' },
           text: {
             en: 'Work continues on modifiers, items and polish.',
-            sr: 'Nastavlja se rad na modifikatorima, predmetima i poliranju.',
-            ru: 'Продолжается работа над модификаторами, предметами и полировкой.',
+            sr: 'Nastavljamo rad na modifikatorima i predmetima i doterujemo detalje.',
+            ru: 'Продолжаем работу над модификаторами и предметами и шлифуем детали.',
           },
         },
       ],
@@ -142,9 +141,9 @@ export default defineGame({
       tone: 'info',
       title: { en: 'Still in development', sr: 'Još uvek u razvoju', ru: 'Всё ещё в разработке' },
       text: {
-        en: 'Katana is not out yet. You can follow the work on our [Git server](https://git.nnstdios.com/NnStdios/Katana).',
-        sr: 'Katana još nije izašla. Rad možeš da pratiš na našem [Git serveru](https://git.nnstdios.com/NnStdios/Katana).',
-        ru: 'Katana ещё не вышла. Следить за работой можно на нашем [Git-сервере](https://git.nnstdios.com/NnStdios/Katana).',
+        en: 'Katana isn’t out yet. You can follow its development on our [Git server](https://git.nnstdios.com/NnStdios/Katana).',
+        sr: 'Katana još nije izašla. Razvoj možeš da pratiš na našem [Git serveru](https://git.nnstdios.com/NnStdios/Katana).',
+        ru: 'Katana ещё не вышла. Следить за разработкой можно на нашем [Git-сервере](https://git.nnstdios.com/NnStdios/Katana).',
       },
     },
   ],
