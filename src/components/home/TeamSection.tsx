@@ -126,7 +126,7 @@ export function TeamSection() {
                     transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                     className="absolute -translate-x-1/2 -translate-y-[115%]"
                   >
-                    <MemberAvatar member={hovered} className="size-44 rounded-2xl border-4 border-background shadow-2xl" />
+                    <MemberAvatar member={hovered} className="size-44 rounded-2xl shadow-2xl" />
                   </motion.div>
                 )}
               </AnimatePresence>
