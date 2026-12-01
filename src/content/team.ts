@@ -15,9 +15,9 @@ export const team = defineTeam([
     id: 'nnra6864',
     name: 'nnra6864',
     role: {
-      en: 'Founder & lead developer',
-      sr: 'Osnivač i glavni developer',
-      ru: 'Основатель и ведущий разработчик',
+      en: 'Co-founder & lead developer',
+      sr: 'Saosnivač i glavni developer',
+      ru: 'Сооснователь и ведущий разработчик',
     },
     avatar: '/team/nnra6864.jxl',
     bio: {
@@ -32,18 +32,38 @@ export const team = defineTeam([
     ],
   },
   {
+    id: 'kubanana',
+    name: 'Kubanana',
+    role: {
+      en: 'Co-founder',
+      sr: 'Saosnivač',
+      ru: 'Сооснователь',
+    },
+    avatar: '/team/kubanana.jxl',
+    bio: {
+      en: 'Started NnStdios. A Unity developer with 6+ years of experience. Outside Unity, also writes C#, Rust, and likes drawing. Founder of BiggyStudios.',
+      sr: 'Pokrenuo je NnStdios. Unity developer sa 6+ godina iskustva. Van Unity-ja piše i u C#-u, Rust-u i voli da crta. Osnivač BiggyStudios-a.',
+      ru: 'Основал NnStdios. Unity-разработчик с опытом более 6 лет. Помимо Unity, также пишет на C#, Rust и любит рисовать. Основатель BiggyStudios.',
+    },
+    skills: ['Unity', 'C#', 'Rust', 'Blender', 'Game design'],
+    links: [
+      { kind: 'github', url: 'https://github.com/Kubanana' },
+      { kind: 'github', url: 'https://github.com/BiggyStudios', label: 'BiggyStudios' },
+    ],
+  },
+  {
     id: 'darko',
     name: 'Eldrejko',
     role: {
-      en: 'Blender artist & co-founder',
-      sr: 'Blender artist i suosnivač',
-      ru: 'Blender-художник и сооснователь',
+      en: 'Blender artist & developer',
+      sr: 'Blender artist i developer',
+      ru: 'Blender-художник и разработчик',
     },
     avatar: '/team/eldrejko.jxl',
     bio: {
-      en: 'Our Blender artist. Models the characters, props and environments in our games, with clean topology and careful UV maps so every asset is ready for texturing.',
-      sr: 'Naš Blender artist. Modeluje likove, propove i okruženja u našim igrama, sa čistom topologijom i pažljivo urađenim UV mapama, tako da je svaki model spreman za teksturisanje.',
-      ru: 'Наш Blender-художник. Моделирует персонажей, пропсы и окружение в наших играх, с чистой топологией и аккуратными UV-развёртками, чтобы каждый ассет был готов к текстурированию.',
+      en: 'Our Blender artist. Models the characters, props and environments in our games, with clean topology and careful UV maps so every asset is ready for texturing. Also helps with development.',
+      sr: 'Naš Blender artist. Modeluje likove, propove i okruženja u našim igrama, sa čistom topologijom i pažljivo urađenim UV mapama, tako da je svaki model spreman za teksturisanje. Takođe pomaže i oko razvoja.',
+      ru: 'Наш Blender-художник. Моделирует персонажей, пропсы и окружение в наших играх, с чистой топологией и аккуратными UV-развёртками, чтобы каждый ассет был готов к текстурированию. Также помогает с разработкой.',
     },
     skills: ['Blender', '3D modeling', 'UV mapping', 'Environments'],
   },
