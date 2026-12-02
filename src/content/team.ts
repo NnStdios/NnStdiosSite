@@ -44,12 +44,12 @@ export const team = defineTeam([
     },
     avatar: '/team/kubanana.jxl',
     bio: {
-      en: 'Co-founded NnStdios. A Unity developer with 6+ years of experience. Outside Unity, also codes in C# and Rust and likes to draw. Founder of BiggyStudios.',
-      sr: 'Jedan od osnivača NnStdiosa. Unity developer sa više od 6 godina iskustva. Van Unityja programira u C#-u i Rustu i voli da crta. Osnivač BiggyStudiosa.',
-      ru: 'Один из основателей NnStdios. Unity-разработчик с опытом более 6 лет. Помимо работы в Unity, программирует на C# и Rust и любит рисовать. Основатель BiggyStudios.',
-      pl: 'Jeden z założycieli NnStdios. Programista Unity z ponad 6-letnim doświadczeniem. Poza Unity programuje w C# i Ruście, a do tego lubi rysować. Założyciel BiggyStudios.',
+      en: 'Co-founded NnStdios. A Unity developer with 6+ years of experience. Outside Unity, also codes in C# and C++ and likes to draw. Founder of BiggyStudios.',
+      sr: 'Jedan od osnivača NnStdiosa. Unity developer sa više od 6 godina iskustva. Van Unityja programira u C#-u i C++-u i voli da crta. Osnivač BiggyStudiosa.',
+      ru: 'Один из основателей NnStdios. Unity-разработчик с опытом более 6 лет. Помимо работы в Unity, программирует на C# и C++ и любит рисовать. Основатель BiggyStudios.',
+      pl: 'Jeden z założycieli NnStdios. Programista Unity z ponad 6-letnim doświadczeniem. Poza Unity programuje w C# i C++, a do tego lubi rysować. Założyciel BiggyStudios.',
     },
-    skills: ['Unity', 'C#', 'Rust', 'Blender', { en: 'Game design', sr: 'Dizajn igara', ru: 'Геймдизайн', pl: 'Projektowanie gier' }],
+    skills: ['Unity', 'C#', 'C++', 'Blender', { en: 'Game design', sr: 'Dizajn igara', ru: 'Геймдизайн', pl: 'Projektowanie gier' }],
     links: [
       { kind: 'github', url: 'https://github.com/Kubanana' },
       { kind: 'github', url: 'https://github.com/BiggyStudios', label: 'BiggyStudios' },
